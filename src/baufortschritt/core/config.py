@@ -7,10 +7,9 @@ import re
 import tomllib
 from zoneinfo import ZoneInfo
 
+from baufortschritt.core.identifiers import validate_identifier
+
 MAX_PROFILE_BYTES = 64 * 1024
-_RESERVED_IDS = {"con", "prn", "aux", "nul"} | {
-    f"{prefix}{number}" for prefix in ("com", "lpt") for number in range(1, 10)
-}
 
 
 class ConfigurationError(ValueError):
@@ -77,13 +76,10 @@ def _integer(value: object, field: str, minimum: int, maximum: int) -> int:
 
 
 def _identifier(value: object, field: str) -> str:
-    if (
-        not isinstance(value, str)
-        or re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,63}", value) is None
-        or value in _RESERVED_IDS
-    ):
-        raise ConfigurationError(f"Invalid identifier field: {field}")
-    return value
+    try:
+        return validate_identifier(value)
+    except ValueError:
+        raise ConfigurationError(f"Invalid identifier field: {field}") from None
 
 
 def _validate_timezone(value: object) -> None:
