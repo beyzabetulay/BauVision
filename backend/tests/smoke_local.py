@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+import socket
 import subprocess
 import time
 
@@ -14,24 +15,31 @@ def main() -> None:
     scratch.mkdir(exist_ok=True)
     python = root / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     environment = dict(os.environ, PYTHONPATH=str(root / "src"), BAUFORTSCHRITT_ENV="test")
+    # Reserve distinct ephemeral loopback ports; never reuse an employee's server.
+    with socket.socket() as api_socket, socket.socket() as web_socket:
+        api_socket.bind(("127.0.0.1", 0))
+        web_socket.bind(("127.0.0.1", 0))
+        api_port = api_socket.getsockname()[1]
+        web_port = web_socket.getsockname()[1]
+    frontend_environment = dict(environment, BAUFORTSCHRITT_API_PORT=str(api_port))
     processes: list[subprocess.Popen] = []
     try:
         with (scratch / "backend-smoke.log").open("w") as backend_log, (scratch / "frontend-smoke.log").open("w") as frontend_log:
             processes.append(subprocess.Popen(
-                [str(python), "-m", "uvicorn", "backend.app.main:app", "--host", "127.0.0.1", "--port", "8000"],
+                [str(python), "-m", "uvicorn", "backend.app.main:app", "--host", "127.0.0.1", "--port", str(api_port)],
                 cwd=root, env=environment, stdout=backend_log, stderr=subprocess.STDOUT,
             ))
             processes.append(subprocess.Popen(
-                ["node", "node_modules/vite/bin/vite.js", "--host", "127.0.0.1", "--port", "5173"],
-                cwd=root / "frontend", stdout=frontend_log, stderr=subprocess.STDOUT,
+                ["node", "node_modules/vite/bin/vite.js", "--host", "127.0.0.1", "--port", str(web_port), "--strictPort"],
+                cwd=root / "frontend", env=frontend_environment, stdout=frontend_log, stderr=subprocess.STDOUT,
             ))
             with httpx.Client(trust_env=False, timeout=1) as client:
                 for _ in range(50):
                     if any(process.poll() is not None for process in processes):
                         raise RuntimeError("Local smoke server exited; inspect repository-local smoke logs")
                     try:
-                        health = client.get("http://127.0.0.1:8000/api/v1/health")
-                        page = client.get("http://127.0.0.1:5173/")
+                        health = client.get(f"http://127.0.0.1:{api_port}/api/v1/health")
+                        page = client.get(f"http://127.0.0.1:{web_port}/")
                         if health.status_code == 200 and page.status_code == 200:
                             break
                     except httpx.HTTPError:
@@ -39,7 +47,9 @@ def main() -> None:
                     time.sleep(0.1)
                 else:
                     raise RuntimeError("Local smoke server readiness timed out")
-                catalog = client.get("http://127.0.0.1:5173/api/v1/demo/catalog")
+                catalog = client.get(f"http://127.0.0.1:{web_port}/api/v1/demo/catalog")
+                if any(process.poll() is not None for process in processes):
+                    raise RuntimeError("A smoke process exited during verification")
                 if health.json().get("mode") != "synthetic-demo":
                     raise RuntimeError("Unexpected health response")
                 if catalog.status_code != 200 or len(catalog.json().get("projects", [])) != 2:
