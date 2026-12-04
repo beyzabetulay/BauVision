@@ -1,0 +1,78 @@
+# Synthetic schema example; coordinates are illustrative, not calibrated.
+# Numeric date/hour formats and IANA zone are validated; actual OCR evidence is not.
+schema_version = 2
+project_id = "synthetic-project"
+camera_id = "synthetic-camera"
+timezone = "Europe/Berlin"
+capture_interval_minutes = 60
+daily_reference_hour = 12
+timestamp_formats = ["%Y-%m-%d %H"]
+
+[timestamp_regions.date]
+x = 0
+y = 0
+width = 240
+height = 60
+
+[timestamp_regions.hour]
+x = 240
+y = 0
+width = 80
+height = 60
+
+# Synthetic demonstration only; no company camera coordinates or labels.
+[recognition]
+precision = "hour"
+date_format = "%Y-%m-%d"
+mode = "primary_fallback"
+minimum_attempts = 2
+
+[recognition.limits]
+timeout_seconds = 5.0
+frame_seconds = 30.0
+max_attempts = 12
+max_roi_pixels = 1000000
+max_processed_pixels = 16000000
+max_output_bytes = 1048576
+
+[[recognition.fields.date]]
+name = "date-gray"
+psm = 7
+whitelist = "0123456789-"
+language = "eng"
+[recognition.fields.date.preprocessing]
+method = "grayscale"
+scale = 3
+
+[[recognition.fields.date]]
+name = "date-clahe"
+psm = 7
+whitelist = "0123456789-"
+language = "eng"
+[recognition.fields.date.preprocessing]
+method = "clahe"
+scale = 3
+clip_limit = 2.0
+tile_size = 8
+
+[[recognition.fields.hour]]
+name = "hour-psm8"
+psm = 8
+whitelist = "0123456789"
+language = "eng"
+[recognition.fields.hour.preprocessing]
+method = "adaptive_gaussian"
+scale = 4
+block_size = 31
+constant = 7.0
+
+[[recognition.fields.hour]]
+name = "hour-psm13"
+psm = 13
+whitelist = "0123456789"
+language = "eng"
+[recognition.fields.hour.preprocessing]
+method = "adaptive_gaussian"
+scale = 4
+block_size = 31
+constant = 7.0
