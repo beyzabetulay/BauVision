@@ -4,6 +4,22 @@ Changes follow Conventional Commits; Unreleased does not imply a deployed releas
 
 ## Unreleased
 
+### Sequential video ingestion
+
+- Independently reviewed source inventory and reran all merge gates; locally
+  fast-forwarded main from `d27f11f` to `06fb305`, retaining the completed branch.
+- Added optional pinned PyAV decoding behind framework-independent frame/session
+  contracts, preserving RGB pixels and exact rational timing from the same frame.
+- Preserved repeated frames, delayed B frames, VFR timing and coded orientation;
+  stream selection now shares one policy with ffprobe.
+- Added registration integrity checks, bounded streaming, cooperative cancellation,
+  progress, explicit failure/partial accounting and decoder-library provenance.
+- Added opt-in exclusive ordinal-based diagnostic PNGs and path-free manifests.
+- Added synthetic pixel/timing/stream/rotation/truncation/resource/failure tests and
+  ADR-008. No OCR, capture-time inference, permanent datasets or new API/UI feature.
+- Video ingestion remains unmerged; native hard resource isolation, browser and
+  Windows validation remain outstanding.
+
 ### Source inventory
 
 - Added framework-independent typed source/content/file/profile/provenance models,
@@ -16,8 +32,8 @@ Changes follow Conventional Commits; Unreleased does not imply a deployed releas
   dependency checks. No frame decoding/extraction or source-management endpoints.
 - Corrected fixed-port smoke contamination by isolating its child servers on fresh
   loopback ports. Default employee development ports and UI remain unchanged.
-- Foundation was locally fast-forwarded from `207835e` to `d27f11f`; source inventory
-  is an unmerged feature branch from that updated main, not a production release.
+- Initial source-inventory delivery followed foundation's local fast-forward from
+  `207835e` to `d27f11f`; its subsequent merge is recorded above, not a production release.
 
 ### Final foundation polish
 
@@ -73,7 +89,7 @@ Changes follow Conventional Commits; Unreleased does not imply a deployed releas
 ### Delivery and limitations
 
 - The previous read-only Git blocker was resolved through approved local Git commands;
-  main now contains the verified foundation; source inventory stays on its review branch.
-- No production OCR/frame-decoding/CV, database, authentication or deployment was implemented.
+  main now contains verified foundation/inventory; video ingestion stays on its review branch.
+- No production OCR/CV, database, authentication or deployment was implemented.
 - Browser execution and Windows validation remain unverified; Playwright discovery
   alone is not a passing end-to-end test. See the completion review for evidence.

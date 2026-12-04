@@ -1,5 +1,10 @@
 # Source inventory delivery and foundation merge receipt
 
+Historical delivery snapshot at `c4b5f57`, before source-inventory closure. Its
+then-unmerged/next-branch statements are historical; see the independent
+[closure review](source-inventory-closure.md) and [video delivery](video-ingestion-review.md)
+for the subsequent authorized merge and current scope.
+
 ## Foundation closure
 
 The user accepted the general layout, dark theme and observed calendar scaffold.

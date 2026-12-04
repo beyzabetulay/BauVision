@@ -14,6 +14,7 @@ records explicitly; never rewrite history to hide a changed decision.
 | [ADR-005](ADR-005-processing-application-separation.md) | Accepted | Framework-independent engine with application coordination |
 | [ADR-006](ADR-006-configuration-driven-camera-profiles.md) | Accepted | Versioned camera profiles instead of embedded site settings |
 | [ADR-007](ADR-007-timestamp-provenance-and-validation.md) | Accepted | Evidence-based timestamps and explicit ambiguity |
+| [ADR-008](ADR-008-sequential-video-decoding.md) | Proposed | Optional PyAV sequential decoding with same-frame pixel/timing correspondence |
 
 Accepted choices are grounded in the brief, not external benchmarks. The exact
 manifest schema, API contracts, production executor, native tool versions, hosting

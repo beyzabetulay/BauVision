@@ -54,9 +54,10 @@ accuracy. Windows commands and remaining portability checks belong in the workfl
 ## Git and review
 
 Inspect branch, status, staged changes and history before modifying Git state.
-Use `main` for stable tested code. Retain the completed `chore/project-foundation`
-reference; source inventory is developed on `feat/source-inventory` from updated
-main. Future branches/merges require explicit task authorization. Preserve initial commits.
+Use `main` for stable tested code. Retain `chore/project-foundation` and
+`feat/source-inventory` references; video ingestion is developed on
+`feat/video-ingestion` from updated main. Future branches/merges require explicit
+task authorization. Preserve initial commits.
 If the named branch exists, inspect it instead of creating a duplicate.
 Use Conventional Commits with English messages. Stage explicit reviewed paths;
 never use `git add .`. Inspect `git diff --cached` and run
@@ -90,9 +91,9 @@ ADRs consistent with actual implementation. Unconfirmed decisions are Proposed.
 Implementation plans and proposed acceptance targets are not proof of completion.
 
 Work in small reviewable steps and follow the current user's authorized milestones.
-A roadmap is not permission to start another feature. Metadata-only source inventory
-may be developed when explicitly authorized; it does not authorize frame decoding,
-OCR, image processing, database infrastructure or subsequent ingestion work.
+A roadmap is not permission to start another feature. Sequential video ingestion
+may be developed when explicitly authorized; it does not authorize OCR, image
+processing, permanent datasets, database infrastructure or later timestamp work.
 Use only synthetic catalogs in the unauthenticated scaffold. Authentication and project authorization
 must precede real multi-user deployment. Do not infer metric excavation volumes or
 complete progress from one camera without independent supporting evidence.
@@ -109,5 +110,15 @@ content hashes, registration IDs and private locations separate. Use the shared
 identifier validator, bounded reads, before/after consistency checks and sanitized
 error codes. ffprobe must use local protocols, argument arrays, timeouts and disabled
 stream-info decoding heuristics. Archives are hash-only until separately authorized.
-No raw filenames/absolute source paths in public records/general logs. The next
-sequential-decoding feature requires new authorization and must not infer capture time.
+No raw filenames/absolute source paths in public records/general logs.
+
+Video ingestion uses the optional reviewed PyAV dependency through SequentialDecoder;
+do not pair independent pixel and timing streams or assume OpenCV positions are exact.
+Preserve every emitted frame, rational media PTS/time base and one-based presentation
+ordinal. Media PTS is never camera capture time. RGB buffers are owned immutable bytes;
+keep processing streaming and enforce meaningful limits without claiming a native
+sandbox or hard interruption of C calls. Check registered-source integrity before and
+after completed runs, preserve provisional/partial result semantics, and clean up on
+failure/cancellation. Diagnostic exports are opt-in, ordinal-based and exclusive;
+never commit generated media. Future application messages require DE/EN/TR and shared
+themes. Do not start timestamp recognition or merge video ingestion without approval.

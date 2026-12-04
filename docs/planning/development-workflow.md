@@ -43,6 +43,14 @@ FastAPI closure includes the OpenTelemetry API dependency but no SDK/exporter is
 configured or invoked by this application. Runtime tests use no external service.
 `requirements.txt` remains an untouched research snapshot, separate from app pins.
 
+Sequential video decoding uses optional `video` extra `av==16.0.1`. The user approved
+a binary-only PyAV download into `.build-tmp/decoder-wheels` with `.pip-cache`, then
+an offline install into the existing `.venv`; no system libraries/NumPy were added.
+The development pin list includes it so a fully provisioned engine test environment
+runs native video cases. Base imports/inventory still work without it. Registry access
+for future provisioning remains separately approval-gated. Record PyAV and linked
+library versions independently from CLI FFmpeg/ffprobe; do not assume they match.
+
 Windows provisioning must use a separate Windows virtual environment, a local
 `TEMP`/`TMP` directory under the repository and an approved resolver review for that
 platform. Do not copy Linux environments or assume the Linux pin list is sufficient.
@@ -146,8 +154,9 @@ Update README/changelog, requirements and ADRs with changes. Distinguish impleme
 validation from future timestamp/OCR/storage/auth requirements. Preserve uncertainty
 and provenance; never infer missing time or substitute a different noon image.
 
-Foundation was fast-forwarded locally to `d27f11f` under explicit authorization;
-its branch remains available. `feat/source-inventory` starts from that updated main
-and stays unmerged for review. The next suggested scope is `feat/video-ingestion`
-after separate review/merge/feature approval. Do not auto-start it or any OCR, dataset,
+Foundation reached main at `d27f11f`; independently verified source inventory was
+fast-forwarded locally to `06fb305` under explicit authorization. Both completed
+branches remain available. `feat/video-ingestion` starts from that updated main
+and stays unmerged for review. The next suggested scope is `feat/timestamp-recognition`
+after separate review/merge/feature approval. Do not auto-start it or any dataset,
 analysis, database, authentication or deployment feature.

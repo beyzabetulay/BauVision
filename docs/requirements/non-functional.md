@@ -44,3 +44,12 @@ provenance and synthetic native/dependency tests. It is not a native sandbox or
 filesystem snapshot; response limits apply after capture and hostile mutation races,
 OS process quotas, persistence and authorization remain future release requirements.
 See the [source inventory specification](../architecture/source-inventory.md).
+
+Sequential decoding adds partial NFR-PER/FILE/ERR/AUD/TST/EXT evidence through exact
+frame provenance, owned streaming buffers, pre/post integrity checks, cooperative
+limits/cancellation, native version records and synthetic MP4/WebM/VFR tests.
+The [video specification](../architecture/video-ingestion.md) distinguishes normal
+EOF from verified coverage and documents in-process native allocation/blocking limits.
+No CPU/RAM throughput envelope, hostile-media sandbox, Windows or production gate is
+certified. The optional PyAV dependency is lazy; base engine imports remain usable
+without the video/application/CV stacks.

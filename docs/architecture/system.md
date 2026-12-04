@@ -35,7 +35,7 @@ tools directly or receives storage paths. Media access is authorized by the back
 | Area | Responsibility | Foundation state |
 | --- | --- | --- |
 | `src/baufortschritt/core` | Shared configuration, domain values/errors; later job/progress contracts | Validated profiles, portable IANA zone/format checks and dimension-only ROI checks |
-| `ingestion` | Source inventory/metadata; future frame accounting | Implemented hash/identity/profile registration and local header-only ffprobe; frame decoding remains planned |
+| `ingestion` | Inventory, sequential decoding and frame accounting | Implemented header-only registration plus optional PyAV sequential frames, exact provenance, integrity, progress/cancellation and selected diagnostics; persistent manifests/jobs remain planned |
 | `timestamps` | OCR adapters, candidate evidence, validation and ambiguity | Planned; no production OCR |
 | `datasets` | Manifests, immutable publication, duplicate/gap reports and subsets | Planned |
 | `vision` | Quality, registration, normalization and change primitives | Planned |
@@ -164,6 +164,13 @@ messages into DE/EN/TR, apply resource limits and revalidate source identity bef
 decoding. Source-inventory development adds no upload or source-management UI/API.
 
 ## Future data flow
+
+The [video ingestion contract](video-ingestion.md) implements sequential frame
+consumption independently of application jobs. PyAV is an optional adapter, not an
+OCR/CV dependency of frame consumers. One AVFrame supplies pixels and PTS; frames
+are provisional until integrity/completion checks succeed. Normal EOF with unknown
+count warns about unverified coverage. No camera time is inferred from media time.
+ADR-008 remains Proposed for production native provisioning/resource isolation.
 
 1. Authenticate and authorize the employee for a project/camera and import action.
 2. Resolve a versioned profile; validate semantic configuration and safe input paths.

@@ -4,6 +4,8 @@ Implemented on `feat/source-inventory`, based on updated main/foundation `d27f11
 Scope: local registration, streaming fingerprints and header metadata. No source
 copying, extraction/decoding, OCR, capture timestamps, dataset generation, persistent
 database or new frontend/backend endpoint is implemented.
+This describes the inventory module's scope. Separately implemented sequential
+decoding is specified in [video-ingestion.md](video-ingestion.md).
 
 ## Modules and dependency direction
 
@@ -159,8 +161,7 @@ source paths and filenames are never included in general error messages. Injecte
 inspectors must return VideoMetadata or raise InventoryError; programmer errors are
 not silently swallowed. Future API/UI messages require DE/EN/TR translations.
 
-Next `feat/video-ingestion`: sequential frame decoding from an authorized reference
-whose fingerprint matches a registration; preserve source/stream/frame ordinal and
-rational PTS/time base with full accounting, cancellation and classified failures.
-Do not infer capture timestamps, discard repeated frames or create permanent datasets
-in that step without separate approved requirements. It has not been started here.
+The separately reviewed `feat/video-ingestion` implements sequential decoding from
+a fingerprint-matching registration, source/stream/frame ordinals and rational PTS/
+time bases, partial accounting, cancellation and classified failures. It does not
+infer capture timestamps, discard repeated frames or create permanent datasets.
