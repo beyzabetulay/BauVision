@@ -39,3 +39,13 @@ it.each(palettes)('keeps key text and focus combinations readable', palette => {
   }
   expect(contrast(palette['--color-focus'], palette['--color-surface'])).toBeGreaterThanOrEqual(3);
 });
+
+it('uses the requested neutral charcoal surfaces without changing the light background', () => {
+  expect(palettes[0]['--color-background']).toBe('#f4f5f7');
+  expect(palettes[1]).toMatchObject({
+    '--color-background': '#212121', '--color-sidebar': '#181818',
+    '--color-surface': '#2b2b2b', '--color-surface-muted': '#333333',
+    '--color-border': '#424242', '--color-text-primary': '#ececec',
+    '--color-text-secondary': '#b4b4b4', '--color-hover': '#333333',
+  });
+});

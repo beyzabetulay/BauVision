@@ -2,6 +2,7 @@
 :root {
   color-scheme: light;
   --color-background: #f4f5f7;
+  --color-sidebar: #ffffff;
   --color-surface: #ffffff;
   --color-surface-muted: #f8f9fa;
   --color-text-primary: #233143;
@@ -42,29 +43,30 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --color-background: #121a23;
-  --color-surface: #1b2633;
-  --color-surface-muted: #243343;
-  --color-text-primary: #e6edf5;
-  --color-text-secondary: #b4c0cf;
-  --color-text-tertiary: #a3b1c2;
-  --color-border: #374859;
-  --color-border-strong: #53687d;
+  --color-background: #212121;
+  --color-sidebar: #181818;
+  --color-surface: #2b2b2b;
+  --color-surface-muted: #333333;
+  --color-text-primary: #ececec;
+  --color-text-secondary: #b4b4b4;
+  --color-text-tertiary: #b4b4b4;
+  --color-border: #424242;
+  --color-border-strong: #777777;
   --color-accent: #cb571c;
   --color-accent-border: #f0915c;
   --color-on-accent: #ffffff;
-  --color-hover: #2a3a4b;
+  --color-hover: #333333;
   --color-selected-background: #3e2d25;
   --color-selected-text: #ffb88c;
   --color-focus: #ffb389;
-  --color-input-background: #17212d;
-  --color-input-text: #e6edf5;
-  --color-input-border: #53687d;
-  --color-button-background: #375b78;
-  --color-button-hover: #426e90;
+  --color-input-background: #212121;
+  --color-input-text: #ececec;
+  --color-input-border: #777777;
+  --color-button-background: #424242;
+  --color-button-hover: #505050;
   --color-button-text: #ffffff;
-  --color-disabled-background: #24303e;
-  --color-disabled-text: #a3b1c2;
+  --color-disabled-background: #333333;
+  --color-disabled-text: #b4b4b4;
   --color-success: #92cfaa;
   --color-success-surface: #21382b;
   --color-warning-text: #f3d09a;
@@ -73,10 +75,10 @@
   --color-error: #f3a18d;
   --color-error-border: #c88475;
   --color-error-surface: #382723;
-  --color-status-neutral: #a3b1c2;
-  --color-table-header: #243343;
-  --color-table-row-hover: #2a3a4b;
-  --color-visualization-grid: #53687d;
+  --color-status-neutral: #b4b4b4;
+  --color-table-header: #333333;
+  --color-table-row-hover: #333333;
+  --color-visualization-grid: #777777;
   --color-visualization-primary: #ffb88c;
-  --color-visualization-secondary: #8cbce0;
+  --color-visualization-secondary: #cccccc;
 }
