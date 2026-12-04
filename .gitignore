@@ -1,84 +1,95 @@
-.venv/
-__pycache__/
-.pytest_cache/
-.ruff_cache/
-*.pyc
-
-data/
-results/
-.env
-.env.*
-
-*.ifc
-*.mp4
-*.webm
-*.mov
-*.avi
-*.las
-*.laz
-*.e57
-# Python
+# Python environments, caches and build outputs
 .venv/
 venv/
 __pycache__/
 *.py[cod]
 *.egg-info/
 .pytest_cache/
+.pytest_tmp/
 .mypy_cache/
 .ruff_cache/
 .coverage
+.coverage.*
 htmlcov/
 build/
 dist/
 
-# Frontend
+# Frontend dependencies and generated output
 node_modules/
 .vite/
 .next/
 coverage/
+playwright-report/
+test-results/
+.playwright-browsers/
+.npm-cache/
+.pip-cache/
+.build-tmp/
+*.tsbuildinfo
 
-# Environment and secrets
+# Credentials and machine-specific settings
 .env
 .env.*
 !.env.example
 *.pem
 *.key
+.aws/
+.codex/
+.agents/
+configs/profiles/**/*.local.toml
 
-# Private company data
+# Company inputs and generated datasets, reports and analysis artifacts
+data/
 /raw/
-/data/
 /datasets/
 /private/
 /frames/
 /manifests/
 /ground_truth/
-/results/
-/reports/
+results/
+reports/
 /storage/
 
-# Video files
-*.mp4
-*.webm
-*.avi
-*.mov
-*.mkv
+*.[mM][pP]4
+*.[wW][eE][bB][mM]
+*.[aA][vV][iI]
+*.[mM][oO][vV]
+*.[mM][kK][vV]
 
-# Construction project files
-*.ifc
-*.ifczip
-*.dwg
-*.dxf
-*.xer
-*.rvt
-*.xml
+*.[iI][fF][cC]
+*.[iI][fF][cC][zZ][iI][pP]
+*.[dD][wW][gG]
+*.[dD][xX][fF]
+*.[xX][eE][rR]
+*.[rR][vV][tT]
+*.[xX][mM][lL]
+*.[lL][aA][sS]
+*.[lL][aA][zZ]
+*.[eE]57
+*.[pP][nN][gG]
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[tT][iI][fF]
+*.[tT][iI][fF][fF]
+*.[bB][mM][pP]
+*.[wW][eE][bB][pP]
+*.[hH][eE][iI][cC]
+*.[gG][iI][fF]
+*.[pP][dD][fF]
+*.[cC][sS][vV]
+*.[xX][lL][sS][xX]
+*.[xX][lL][sS]
+*.[zZ][iI][pP]
+*.7[zZ]
+*.[tT][aA][rR]
+*.[gG][zZ]
+*.[jJ][sS][oO][nN][lL]
+*.[lL][oO][gG]
 
 # Local databases
 *.sqlite
 *.sqlite3
 *.db
-
-# Local configuration
-configs/profiles/*.local.toml
 
 # IDE and operating system
 .idea/
