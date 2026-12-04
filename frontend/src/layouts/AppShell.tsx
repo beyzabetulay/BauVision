@@ -1,10 +1,13 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { LanguageControl } from '../components/LanguageControl';
+import { ThemeToggle } from '../components/ThemeControl';
+import { useTheme } from '../theme';
 import { useLocale } from '../locales';
 import { routeIds, type RouteId } from '../types/application';
 
 export function AppShell({ route, connection, children }: { route: RouteId | null; connection: 'loading' | 'error' | 'ready'; children: ReactNode }) {
-  const { t, locale, storageFailed } = useLocale();
+  const { t, format, storageFailed } = useLocale();
+  const { storageFailed: themeStorageFailed } = useTheme();
   const heading = useRef<HTMLHeadingElement>(null);
   const title = route ? t.nav[route] : t.app.notFound;
   useEffect(() => { heading.current?.focus(); }, [route]);
@@ -18,11 +21,12 @@ export function AppShell({ route, connection, children }: { route: RouteId | nul
       <div className="sidebar-footer"><span className="tag">{t.app.demo}</span><p>{t.app.security}</p></div>
     </aside>
     <div className="workspace">
-      <header className="topbar"><div><span className="eyebrow">{t.app.today}</span><p>{new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(new Date())}</p></div><LanguageControl id="header-language" /></header>
+      <header className="topbar"><div><span className="eyebrow">{t.app.today}</span><p>{format.formatDateTime(new Date(), { dateStyle: 'long' })}</p></div><div className="header-controls"><LanguageControl id="header-language" /><ThemeToggle /></div></header>
       <main id="main-content" tabIndex={-1}>
         <div className="page-heading"><div><span className="eyebrow">{t.app.workspace}</span><h1 ref={heading} tabIndex={-1}>{title}</h1>{route && <p className="muted">{t.descriptions[route]}</p>}</div><span className={`connection ${connection}`} role="status">{connection === 'ready' ? t.common.connected : connection === 'error' ? t.common.offline : t.common.checking}</span></div>
         <div className="demo-notice"><strong>{t.app.demo}</strong><span>{t.app.demoNotice}</span></div>
         {storageFailed && <p role="status">{t.common.storageHint}</p>}
+        {themeStorageFailed && <p role="status">{t.appearance.storageHint}</p>}
         {children}
       </main>
     </div>

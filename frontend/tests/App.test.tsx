@@ -22,7 +22,9 @@ describe('application shell — FR-APP-001/005 and FE-NAV-001/002', () => {
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(name ?? '');
     }
     await user.click(screen.getByRole('link', { name: /Bildvergleich/ }));
-    expect(await screen.findByRole('heading', { name: 'Noch nicht verfügbar' })).toBeVisible();
+    expect(await screen.findByLabelText('Datum A')).toBeVisible();
+    expect(screen.getByLabelText('Aufnahmestunde A')).toHaveValue('12');
+    expect(screen.getByRole('img', { name: 'Leerer Bildplatzhalter A' })).toBeVisible();
     expect(screen.getByText(/Standardreferenz: 12:00/)).toBeVisible();
     expect(screen.queryByText(/\d+\s*%/)).not.toBeInTheDocument();
   });
