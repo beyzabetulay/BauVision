@@ -60,6 +60,11 @@ def test_multiple_stream_policy_and_cover_art(metadata_document):
     assert parse_video_metadata(json.dumps(metadata_document)).stream_index == 1
 
 
+def test_normalized_string_stream_index_uses_shared_selection_policy(metadata_document):
+    metadata_document['streams'][0]['index'] = '0002'
+    assert parse_video_metadata(json.dumps(metadata_document)).stream_index == 2
+
+
 @pytest.mark.parametrize(('field', 'value'), [
     ('width', -1), ('height', -1), ('width', True), ('nb_frames', '-1'),
     ('nb_frames', '1.5'), ('nb_frames', 2.0), ('nb_frames', False),
