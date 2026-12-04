@@ -16,6 +16,16 @@ class ErrorCode(StrEnum):
     INVALID_METADATA = "invalid_video_metadata"
     NO_VIDEO = "no_video_stream"
     REGISTRATION_CONFLICT = "registration_conflict"
+    CANCELLED = "operation_cancelled"
+    SOURCE_MISMATCH = "registered_source_mismatch"
+    STREAM_MISMATCH = "registered_stream_mismatch"
+    DECODER_MISSING = "decoder_dependency_missing"
+    DECODE_FAILED = "video_decode_failed"
+    CORRUPT_MEDIA = "corrupt_or_incomplete_video"
+    RESOURCE_LIMIT = "decoding_resource_limit"
+    CONSUMER_FAILED = "frame_consumer_failed"
+    PROGRESS_FAILED = "progress_callback_failed"
+    EXPORT_FAILED = "diagnostic_export_failed"
 
 
 class InventoryError(Exception):
