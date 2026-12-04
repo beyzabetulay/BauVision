@@ -27,8 +27,13 @@ scaffold test does not implement image comparison, imports or real project manag
 | ID | Acceptance criteria |
 | --- | --- |
 | FE-THM-001 | Provide Light, Dark and System with Light as the initial new-user default even on a dark OS. Persist the selected mode across reloads; reject corrupt stored modes and remain usable if browser storage is blocked. |
-| FE-THM-002 | Header light/dark toggle and Settings Light/Dark/System select share state. System follows live OS/browser preference updates; explicit Light/Dark overrides them. Header toggling selects an explicit mode, and listeners are removed on exit/unmount. All controls have localized labels and native keyboard operation. |
+| FE-THM-002 | Header icon-only light/dark toggle and Settings Light/Dark/System select share state. A sun indicates the next Light action and a moon the next Dark action; localized accessible names/tooltips explain it without visible action text. System follows live OS/browser updates; explicit toggling overrides it, and listeners are removed on exit/unmount. Preserve native keyboard operation and a compact square target aligned with the language selector. |
 | FE-THM-003 | All pages use one stylesheet with centralized semantic light/dark tokens for surfaces, text, borders, accent, hover/selection/focus, inputs/disabled controls, statuses and future tables/visualizations. Preserve the orange identity and accepted light layout. Test key text pairs at contrast ≥4.5:1 and focus against the surface at ≥3:1; manual browser/accessibility validation remains required. |
+
+Dark surface targets are neutral charcoal: background `#212121`, sidebar `#181818`,
+cards `#2B2B2B`, placeholders/hover `#333333`, borders `#424242`, text `#ECECEC` and
+secondary text `#B4B4B4`. Strong input/focus borders and semantic status/accent colors
+can differ for contrast. Do not introduce blue/navy surface undertones.
 
 ## Application pages
 
@@ -97,6 +102,12 @@ and hours remain integers; UTC is only a formatting anchor for civil values, not
 an inferred capture instant. Actual future timestamps must use the camera zone,
 prominently displayed. German
 user-facing help is planned in [user-guide](../user-guide/README.md).
+
+Formatting locales are explicit: `de-DE`, `en-US`, `tr-TR`. German/Turkish selected
+date summaries use day/month/year order, English uses its configured month/day/year
+convention. Date inputs carry language hints, but native placeholder/calendar chrome
+can follow browser/OS locale. Retain native controls and clear localized summaries;
+do not infer a date format from the placeholder or convert ISO civil state to local instants.
 
 Calendar status, slider position, import progress and errors require accessible
 names and screen-reader announcements. Test keyboard operation, focus recovery,

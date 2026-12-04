@@ -19,6 +19,8 @@ validated image-dataset pipeline.
 - Reusable Light/Dark/System themes with Light as the new-user default, shared
   semantic tokens, a header quick toggle and synchronized Settings controls.
   System follows live OS/browser changes; preferences persist in localStorage.
+  The compact header button uses local sun/moon icons and translated names/tooltips.
+  Dark backgrounds use a neutral charcoal palette; Light retains the accepted design.
 - Bildvergleich scaffold with two independent dates and hourly selectors, visible
   selections, noon defaults, selected-range information and two empty image panels.
   Dataset range and image availability remain explicitly unknown; no images are fetched.
@@ -125,6 +127,7 @@ not configured.
 | [Research](docs/research/ocr-experiments.md) | Supplied pilot evidence and independent validation needs |
 | [Completion review](docs/planning/foundation-completion-review.md) | Severity-classified findings, evidence and remaining limits |
 | [UI refinement](docs/planning/ui-refinement-review.md) | Three-language preferences, themes, comparison controls and acceptance provenance |
+| [Foundation closure](docs/planning/foundation-closure.md) | Final polish, verified merge gates and non-blocking validation limits |
 | [Historical review](docs/planning/foundation-review.md) | Previous task snapshot before Git delivery became authorized |
 | [German help plan](docs/user-guide/README.md) | Planned employee-facing documentation |
 
@@ -154,3 +157,6 @@ Language and appearance preferences survive reloads. Project/camera/date/hour in
 is retained while navigating or switching preferences in the current session, not
 persisted across reloads. Native calendar popup presentation follows browser/OS
 capabilities; formatted selected values use the chosen application language.
+Native placeholders such as `mm/dd/yyyy` cannot be forced by an HTML date input's
+language hint. Visible summaries use day/month/year order in German/Turkish and
+the configured `en-US` month/day/year convention in English, with no timezone shift.

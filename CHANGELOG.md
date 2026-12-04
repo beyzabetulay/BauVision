@@ -4,6 +4,17 @@ Changes follow Conventional Commits; Unreleased does not imply a deployed releas
 
 ## Unreleased
 
+### Final foundation polish
+
+- Replaced visible theme-toggle text with local sun/moon SVGs, localized accessible
+  names/tooltips and a compact 44-pixel square button; shared preferences are retained.
+- Refined dark surfaces to neutral charcoal, preserving Light and the orange accent.
+- Added per-input language hints and explicit DE/US-English/TR date formatting while
+  retaining native calendar controls and ISO civil state. Browser placeholder format
+  is not controlled by the application.
+- Verified the foundation closure gates; user-authorized local fast-forward merge
+  is recorded in the closure report. Production readiness remains a separate gate.
+
 ### UI refinement
 
 - Added English to mandatory German/English/Turkish resources, translation parity,

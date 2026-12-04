@@ -60,7 +60,9 @@ If the named branch exists, inspect it instead of creating a duplicate.
 Use Conventional Commits with English messages. Stage explicit reviewed paths;
 never use `git add .`. Inspect `git diff --cached` and run
 `git diff --cached --check` before committing. Do not amend, rewrite history,
-force push, or merge into `main` automatically. Never commit secrets, company data,
+force push, or merge without explicit current user authorization. If a fast-forward
+merge is authorized, verify clean tracked/index state, passing required checks and
+ancestry; use `--ff-only` and stop on divergence. Never commit secrets, company data,
 generated outputs or the virtual environment. If `.git` is read-only, request only
 the necessary local Git command approval. If denied, leave changes uncommitted
 and report the limitation; never change filesystem permissions or use another
@@ -86,9 +88,10 @@ mark superseded requirements explicitly. Keep README, changelog, architecture an
 ADRs consistent with actual implementation. Unconfirmed decisions are Proposed.
 Implementation plans and proposed acceptance targets are not proof of completion.
 
-Work in small reviewable steps. Implement only authorized scope; this foundation
-authorizes only the foundation and minimal local application scaffold, not production
-OCR, computer vision, media processing, database infrastructure or the next feature.
+Work in small reviewable steps and follow the current user's authorized milestones.
+A roadmap is not permission to start another feature. Metadata-only source inventory
+may be developed when explicitly authorized; it does not authorize frame decoding,
+OCR, image processing, database infrastructure or subsequent ingestion work.
 Use only synthetic catalogs in the unauthenticated scaffold. Authentication and project authorization
 must precede real multi-user deployment. Do not infer metric excavation volumes or
 complete progress from one camera without independent supporting evidence.
