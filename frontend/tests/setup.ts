@@ -8,4 +8,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
   localStorage.clear();
   window.history.replaceState({}, '', '/');
+  document.documentElement.removeAttribute('data-theme');
+  document.documentElement.lang = 'de';
 });
