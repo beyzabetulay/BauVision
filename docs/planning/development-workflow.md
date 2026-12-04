@@ -51,6 +51,14 @@ runs native video cases. Base imports/inventory still work without it. Registry 
 for future provisioning remains separately approval-gated. Record PyAV and linked
 library versions independently from CLI FFmpeg/ffprobe; do not assume they match.
 
+Recognition reuses the already-installed NumPy 2.5.5/OpenCV Headless 5.1.0.95 as
+optional `ocr` extra/development pins. Do not install a duplicate OpenCV GUI variant.
+Tesseract 5.5.5/English data were inspected through local executable output only;
+no registry or system installation was needed. Future provisioning/language-data
+changes still require explicit approval. Use schema-2 ignored local profiles and
+the [user-operated OCR guide](../user-guide/ocr-validation.md); agents must not access
+private datasets/labels. Ground truth only evaluates already generated candidates.
+
 Windows provisioning must use a separate Windows virtual environment, a local
 `TEMP`/`TMP` directory under the repository and an approved resolver review for that
 platform. Do not copy Linux environments or assume the Linux pin list is sufficient.
@@ -154,9 +162,9 @@ Update README/changelog, requirements and ADRs with changes. Distinguish impleme
 validation from future timestamp/OCR/storage/auth requirements. Preserve uncertainty
 and provenance; never infer missing time or substitute a different noon image.
 
-Foundation reached main at `d27f11f`; independently verified source inventory was
-fast-forwarded locally to `06fb305` under explicit authorization. Both completed
-branches remain available. `feat/video-ingestion` starts from that updated main
-and stays unmerged for review. The next suggested scope is `feat/timestamp-recognition`
+Foundation reached main at `d27f11f`; source inventory reached `06fb305` and corrected
+video ingestion reached `0e314cb` through explicit local fast-forward authorization.
+Completed branches remain available. `feat/timestamp-recognition` starts from that
+updated main and stays unmerged for review. Next suggested scope: `feat/timestamp-validation`
 after separate review/merge/feature approval. Do not auto-start it or any dataset,
 analysis, database, authentication or deployment feature.

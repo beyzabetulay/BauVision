@@ -58,6 +58,19 @@ application jobs, OCR and complete capture-recovery claims remain outside this m
 | FR-VID-004 | D1b | Match registration hash/file observations before decoding, compare path/descriptor observations during processing, and verify a completion hash. Changed/replaced/missing/unreadable files fail explicitly; no original payload changes. Bound reads, accepted packet/RGB bytes and cooperative elapsed time; synthetic tests verify streaming allocation rather than complete-video accumulation. Controlled-root/snapshot/native-quota limitations remain documented. |
 | FR-VID-005 | D1b | Offer opt-in selected diagnostic PNG export to a new explicit directory, with ordinal filenames and a path-free provenance manifest. Tests verify pixels, timing/provenance, selection, byte budget, failure handling and refusal to overwrite directories/files. No capture-date filenames or permanent dataset publication. |
 
+## Timestamp recognition evidence milestone
+
+These implemented engine contracts are partial FR-ING-004/009 evidence. FR-ING-005
+timestamp verification, cross-field/sequence/DST validation and promotion remain future.
+
+| ID | Stage | Requirement and measurable acceptance criteria |
+| --- | --- | --- |
+| FR-OCR-001 | D2a | Version configurable date/hour/optional weekday ROIs, numeric date format, zone/cadence/precision, preprocessing, whitelist/language/PSM and primary/fallback/diagnostic strategy limits. Keep schema-1 loading/hash compatibility. Reject unsupported precision/cadence and unknown/malformed settings. Tests cover two-hour cadence and reject 30/90-minute hourly recognition. |
+| FR-OCR-002 | D2a | Extract exact bounded coded-image RGB24 regions, convert RGB-to-gray correctly and preprocess small immutable crops using raw/cubic/CLAHE/adaptive Gaussian/blackhat. Tests cover resolutions, positions, red-channel grayscale, invalid bounds/kernels/sizes and pixel caps without altering originals. |
+| FR-OCR-003 | D2a | Execute local configurable Tesseract with binary memory input, bounded stdout/stderr draining, finite timeout, cancellation and sanitized errors. Preserve raw TSV/word text/confidence/version; native synthetic and injected failure tests distinguish missing executable/language, encoding, malformed output, empty, nonzero exit and timeout. Confidence is not calibrated correctness probability. |
+| FR-OCR-004 | D2a | Preserve frame/profile/strategy/ROI/raw/normalized/parsed provenance and every conflict independently for date/hour/weekday. Strict two-digit hours reject ambiguous single digits; retain missing timing/precision. Always collect minimum evidence despite valid primary output; exhaustive mode is explicit. Metrics count attempts, candidates, empty/malformed/conflicting/failure/partial states, never unlabeled accuracy. Cancellation cannot produce ingestion success. |
+| FR-OCR-005 | D2a | Provide user-operated local image/CSV evaluation with no ground-truth input to generation. Tests prove unchanged OCR calls/candidates under changed labels, correct per-method exact/valid-wrong counts, potential recovery, trusted slot grouping, unreadable-image denominators and exclusive output. Reports distinguish candidate recovery from absent automatic-selection accuracy; no private data is accessed by agents. |
+
 ## Master dataset
 
 | ID | Stage | Requirement and measurable acceptance criteria |

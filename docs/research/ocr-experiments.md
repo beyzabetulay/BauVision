@@ -3,8 +3,9 @@
 ## Evidence source and scope
 
 This summary combines the project's supplied pilot observations with a static review
-of the four existing experiment scripts. No images, videos, ground-truth files or
-generated results were opened, copied or processed. No benchmark was rerun. Numeric
+of the four existing experiment scripts. No original company images, videos, pilot
+ground-truth files or pilot outputs were opened, copied or processed. No original
+pilot benchmark was rerun. Numeric
 pilot outcomes below are supplied observations, not independently reproduced results.
 
 The scripts remain separate from production code, unchanged and untracked in this
@@ -32,12 +33,17 @@ instead of porting silent skips or hardcoded pilot indexing.
 ## Supplied preliminary observations
 
 - Overlay regions can be separated into date, hour and weekday.
+- Full timestamp/full time including seconds was unreliable under changing illumination;
+  date recognition benefited from alternative preprocessing. Syntactically valid wrong
+  candidates occurred, so syntax alone cannot terminate evidence/validation work.
 - Hour recognition is sufficient for the initial hourly selection goal **when the
   capture date is independently validated**. Hour OCR alone cannot supply a date.
 - Adaptive Gaussian Thresholding with Tesseract PSM 8 and PSM 13 reportedly achieved
   19/19 correct hour recognitions in the small pilot.
 - The pilot includes repeated frames and only 12 unique capture hours. These are
-  not 19 independent observations; the result is not production accuracy.
+  from one day, not 19 independent observations; the result is not production accuracy.
+- PSM 8 and 13 use the same Tesseract engine. Their agreement is correlated evidence,
+  not independent verification.
 - Validation across independent dates, lighting, cameras and failure conditions
   remains required. Weekday recognition is not required for the initial hourly
   dataset, but can later supply consistency evidence rather than a guessed date.
@@ -59,5 +65,12 @@ instead of porting silent skips or hardcoded pilot indexing.
    against the held-out validation set or present recoverable candidates as correct
    final timestamps. Every unresolved case stays in review.
 
-No production OCR dependency or algorithm is added here. Traceability:
+The new configured engine separately executes synthetic OCR tests and local evidence
+evaluation; no pilot annotations were copied into fixtures. One dark synthetic case
+produced the same wrong valid hour (22 instead of 12) with PSM 8/13; a configured
+grayscale/PSM-7 diagnostic recovered 12 and exposed disagreement. This illustrates
+failure handling, not independent company reliability. See the
+[recognition specification](../architecture/timestamp-recognition.md) and
+[user-operated validation](../user-guide/ocr-validation.md). Multi-month/nighttime
+company validation remains incomplete. Traceability:
 FR-ING-004/005/009/010, FR-DAT-003, ADR-006/007.

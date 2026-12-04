@@ -36,7 +36,7 @@ tools directly or receives storage paths. Media access is authorized by the back
 | --- | --- | --- |
 | `src/baufortschritt/core` | Shared configuration, domain values/errors; later job/progress contracts | Validated profiles, portable IANA zone/format checks and dimension-only ROI checks |
 | `ingestion` | Inventory, sequential decoding and frame accounting | Implemented header-only registration plus optional PyAV sequential frames, exact provenance, integrity, progress/cancellation and selected diagnostics; persistent manifests/jobs remain planned |
-| `timestamps` | OCR adapters, candidate evidence, validation and ambiguity | Planned; no production OCR |
+| `timestamps` | Configurable local OCR, independent candidates and evaluation | Implemented unverified date/hour/optional weekday evidence; timestamp selection/validation/promotion remain planned |
 | `datasets` | Manifests, immutable publication, duplicate/gap reports and subsets | Planned |
 | `vision` | Quality, registration, normalization and change primitives | Planned |
 | `analysis` | Temporal/persistence and progress interpretation | Planned |
@@ -164,6 +164,13 @@ messages into DE/EN/TR, apply resource limits and revalidate source identity bef
 decoding. Source-inventory development adds no upload or source-management UI/API.
 
 ## Future data flow
+
+The [camera schema](camera-profiles.md) and [timestamp recognition contract](timestamp-recognition.md)
+extend decoding through independent ROI consumers. Recognition keeps raw/normalized/
+parsed evidence separate, never combines fields into a verified capture timestamp,
+and exposes explicitly local evaluation with labels outside generation. OpenCV/Tesseract
+are optional native adapters, not application/database dependencies. Schema 1 and
+its logical profile hashes remain compatible; OCR requires explicit schema-2 settings.
 
 The [video ingestion contract](video-ingestion.md) implements sequential frame
 consumption independently of application jobs. PyAV is an optional adapter, not an

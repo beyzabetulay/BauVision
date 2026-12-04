@@ -53,3 +53,11 @@ EOF from verified coverage and documents in-process native allocation/blocking l
 No CPU/RAM throughput envelope, hostile-media sandbox, Windows or production gate is
 certified. The optional PyAV dependency is lazy; base engine imports remain usable
 without the video/application/CV stacks.
+
+OCR evidence adds partial NFR-TST/ERR/AUD/PER/FILE/REP/EXT evidence through exact
+profile/frame/recipe/tool provenance, crop/attempt/output caps, process timeout and
+cancellation cleanup, injected boundaries and real synthetic Tesseract tests. Existing
+native dependencies are optional/lazy and base imports remain image-stack independent.
+Evaluation is local and label-isolated; reports can contain sensitive raw OCR and
+must remain company-controlled. Native image allocations/worker isolation, multilingual
+Tesseract provisioning and independent real-world reliability are not certified.

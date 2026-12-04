@@ -14,6 +14,10 @@ validated image-dataset pipeline.
 - Sequential video decoding through optional PyAV, with owned RGB24 frames, exact
   media PTS/time bases, source/stream/frame provenance, progress/cancellation and
   explicit partial failures. Opt-in selected diagnostic PNGs are not a dataset.
+- Configurable local timestamp recognition from schema-2 profiles: independent
+  date/hour/optional weekday candidates, bounded crop preprocessing/Tesseract TSV,
+  raw evidence, conflicts, progress/cancellation and a user-operated evaluation CLI.
+  Candidates are unverified; no capture timestamps or missing precision are fabricated.
 - Portable IANA zone lookup, numeric timestamp-format grammar, Windows-reserved ID
   rejection, bounded TOML loading and dimension-only timestamp-region checks.
 - Local FastAPI health API and explicitly synthetic catalog (two projects, two
@@ -34,7 +38,7 @@ validated image-dataset pipeline.
   schedule deviation. All unavailable business functions are explicitly labeled.
 - Synthetic Python/frontend tests, architecture, requirements and review records.
 
-No production OCR, capture timestamps, permanent dataset generation, CV algorithms, database, authentication,
+No verified capture timestamps, permanent dataset generation, comparison/CV analysis, database, authentication,
 authorization or deployment is implemented. The backend refuses production mode.
 This scaffold is for local synthetic development only. Research remains separate;
 pilot OCR results are preliminary, not production accuracy.
@@ -129,7 +133,10 @@ not configured.
 | [Dataset/storage](docs/architecture/dataset-storage.md) | Provenance, precision, collisions, DST and immutable publication |
 | [Source inventory](docs/architecture/source-inventory.md) | Registration identity, duplicates, metadata, mutation policy and native boundaries |
 | [Video ingestion](docs/architecture/video-ingestion.md) | Sequential decoder, frame/provenance, resources, cancellation and diagnostics |
-| [ADRs](docs/decisions/README.md) | Eight decisions, approval status and documented amendments |
+| [Camera profiles](docs/architecture/camera-profiles.md) | Schema compatibility, configurable regions/strategies and limits |
+| [Timestamp recognition](docs/architecture/timestamp-recognition.md) | Unverified OCR evidence and native/strategy contracts |
+| [Independent OCR validation](docs/user-guide/ocr-validation.md) | Exact user-operated local commands, CSV and metrics |
+| [ADRs](docs/decisions/README.md) | Nine decisions, approval status and documented amendments |
 | [Roadmap](docs/planning/roadmap.md) | Dataset pipeline priority and release gates |
 | [Workflow](docs/planning/development-workflow.md) | Local commands, provisioning, testing and reviewed Git commits |
 | [Research](docs/research/ocr-experiments.md) | Supplied pilot evidence and independent validation needs |
@@ -139,13 +146,14 @@ not configured.
 | [Source inventory delivery](docs/planning/source-inventory-review.md) | Actual foundation merge/base, synthetic tests and feature delivery evidence |
 | [Inventory closure](docs/planning/source-inventory-closure.md) | Independently rerun source-inventory merge gates |
 | [Video ingestion delivery](docs/planning/video-ingestion-review.md) | Source merge/base receipt, native decoding evidence and limitations |
+| [Recognition delivery](docs/planning/timestamp-recognition-review.md) | Video closure/base receipt, synthetic OCR evidence and current limitations |
 | [Historical review](docs/planning/foundation-review.md) | Previous task snapshot before Git delivery became authorized |
 | [German help plan](docs/user-guide/README.md) | Planned employee-facing documentation |
 
 ```text
 frontend/              Local React shell, DE/EN/TR, semantic themes and frontend tests
 backend/               FastAPI application settings, REST schemas/services and tests
-src/baufortschritt/     Independent configuration, inventory and sequential decoding
+src/baufortschritt/     Independent configuration, inventory, decoding and OCR evidence
 configs/profiles/      Synthetic camera profile; local profiles are ignored
 tests/                 Engine unit/integration tests and synthetic fixture guidance
 docs/                  Requirements, architecture, decisions, roadmap and reviews
@@ -164,8 +172,10 @@ validation. Hosting, identity provider, storage and retention remain open decisi
 Follow [AGENTS.md](AGENTS.md). Retained foundation reference: `chore/project-foundation`.
 The foundation reached main at `d27f11f`; source inventory was subsequently
 fast-forwarded to main at `06fb305`. Both completed branches are retained.
-Current review branch: `feat/video-ingestion`, created from that updated main.
-Do not merge this feature, push or begin `feat/timestamp-recognition` without authorization.
+Video ingestion was subsequently reviewed, corrected and fast-forwarded to main
+`0e314cb`; its completed branch is retained. Current review branch:
+`feat/timestamp-recognition`, created from that updated main. Do not merge, push
+or begin `feat/timestamp-validation` without authorization.
 
 Language and appearance preferences survive reloads. Project/camera/date/hour intent
 is retained while navigating or switching preferences in the current session, not
@@ -210,3 +220,33 @@ The native adapter preserves coded orientation and optional display-transform hi
 Unknown totals stay unknown; EOF without a declared count warns that coverage is
 unverified. Limits are cooperative and do not establish a native sandbox or hard
 process RAM quota. See the specification for integrity, retry and diagnostic contracts.
+
+## Use timestamp evidence and independent evaluation
+
+`TimestampRecognizer.recognize(decoded_frame, schema2_profile)` returns independent
+unverified field evidence. RecognitionConsumer streams it into a caller-owned sink;
+its structured failures/cancellation remain explicit. The optional `ocr` extra pins
+already-installed NumPy/OpenCV Headless; no registry/system installation was performed.
+Local Tesseract/language data are separate approved prerequisites, never downloaded
+automatically. Schema-1 profiles still work for inventory/decoding without OCR.
+
+The first recognition precision is hour only, with date and optional weekday evidence.
+Whole-hour capture cadences such as 60 or 120 minutes are configurable; finer/misaligned
+cadences explicitly fail. Date/hour candidates never become exact capture instants.
+TSV confidence and agreement between PSM 8/13 are not independent verification.
+
+For a local synthetic or separately user-authorized image corpus:
+
+```bash
+PYTHONPATH=src .venv/bin/python -m baufortschritt.timestamps.benchmark \
+  --input-root <authorized-image-directory> \
+  --profile configs/profiles/camera.local.toml \
+  --ground-truth <independently-labeled.csv> \
+  --output <new-local-report-directory> --exhaustive
+```
+
+Replace placeholders yourself; they are not shell-ready literal paths. Follow the
+[independent validation guide](docs/user-guide/ocr-validation.md) for executable
+private-path prompts and exact CSV/metric interpretation. Ground truth only scores
+already generated candidates. No automatic-selection accuracy is reported. The coding
+agent does not need, and must not receive, private inputs or labels.
