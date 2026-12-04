@@ -26,6 +26,14 @@ class ErrorCode(StrEnum):
     CONSUMER_FAILED = "frame_consumer_failed"
     PROGRESS_FAILED = "progress_callback_failed"
     EXPORT_FAILED = "diagnostic_export_failed"
+    OCR_INPUT = "invalid_ocr_input"
+    OCR_DEPENDENCY = "ocr_dependency_missing"
+    OCR_MISSING = "tesseract_missing"
+    OCR_LANGUAGE = "ocr_language_unavailable"
+    OCR_FAILED = "ocr_execution_failed"
+    OCR_TIMEOUT = "ocr_timeout"
+    OCR_ENCODING = "ocr_encoding_failed"
+    OCR_MALFORMED = "malformed_ocr_response"
 
 
 class InventoryError(Exception):
