@@ -12,6 +12,7 @@ dependencies = ["tzdata==2026.6"]
 
 [project.optional-dependencies]
 video = ["av==16.0.1"]
+ocr = ["numpy==2.5.5", "opencv-python-headless==5.1.0.95"]
 test = ["pytest>=8,<10"]
 backend = ["fastapi==0.165.1", "uvicorn==0.55.0"]
 backend-test = ["httpx==0.29.0"]
