@@ -1,0 +1,30 @@
+import { useEffect, useRef, type ReactNode } from 'react';
+import { LanguageControl } from '../components/LanguageControl';
+import { useLocale } from '../locales';
+import { routeIds, type RouteId } from '../types/application';
+
+export function AppShell({ route, connection, children }: { route: RouteId | null; connection: 'loading' | 'error' | 'ready'; children: ReactNode }) {
+  const { t, locale, storageFailed } = useLocale();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const title = route ? t.nav[route] : t.app.notFound;
+  useEffect(() => { heading.current?.focus(); }, [route]);
+  useEffect(() => { document.title = `${title} · ${t.app.name}`; }, [title, t.app.name]);
+  return <div className="app-shell">
+    <a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); document.getElementById('main-content')?.focus(); }}>{t.app.skip}</a>
+    <aside className="sidebar">
+      <div className="brand"><span className="brand-symbol" aria-hidden="true">B</span><div><strong>{t.app.name}</strong><span>{t.app.subtitle}</span></div></div>
+      <span className="nav-caption">{t.app.workspace}</span>
+      <nav aria-label={t.app.navigation}>{routeIds.map((id, index) => <a key={id} href={`#/${id}`} aria-current={route === id ? 'page' : undefined}><span className="nav-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{t.nav[id]}</a>)}</nav>
+      <div className="sidebar-footer"><span className="tag">{t.app.demo}</span><p>{t.app.security}</p></div>
+    </aside>
+    <div className="workspace">
+      <header className="topbar"><div><span className="eyebrow">{t.app.today}</span><p>{new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(new Date())}</p></div><LanguageControl id="header-language" /></header>
+      <main id="main-content" tabIndex={-1}>
+        <div className="page-heading"><div><span className="eyebrow">{t.app.workspace}</span><h1 ref={heading} tabIndex={-1}>{title}</h1>{route && <p className="muted">{t.descriptions[route]}</p>}</div><span className={`connection ${connection}`} role="status">{connection === 'ready' ? t.common.connected : connection === 'error' ? t.common.offline : t.common.checking}</span></div>
+        <div className="demo-notice"><strong>{t.app.demo}</strong><span>{t.app.demoNotice}</span></div>
+        {storageFailed && <p role="status">{t.common.storageHint}</p>}
+        {children}
+      </main>
+    </div>
+  </div>;
+}
