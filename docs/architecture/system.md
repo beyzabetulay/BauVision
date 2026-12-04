@@ -48,7 +48,7 @@ tools directly or receives storage paths. Media access is authorized by the back
 | `backend/app/workers` | Job executor adapter, lifecycle and resource limits | Planned |
 | `backend/tests` | Offline ASGI contract tests | Implemented; no database |
 | `backend/migrations` | Alembic migrations | Planned |
-| `frontend/src` | REST client, components, pages, hooks, layouts, locales, types | Eleven-page shell, synthetic selection, DE/TR and honest unavailable states |
+| `frontend/src` | REST client, components, pages, hooks, layouts, locales, theme, types | Eleven-page shell, DE/EN/TR, Light/Dark/System and controlled comparison intent/empty image panels |
 | `frontend/tests` | Vitest and Playwright acceptance checks | Component/client tests and one browser integration spec; see execution report for actual runs |
 | `deployment` | Approved Docker Compose configuration and operational instructions | Planned |
 | `experiments` | Research scripts and hypotheses, never runtime imports | Existing, preserved |
@@ -110,11 +110,34 @@ commands are development safeguards, not authentication.
 
 The frontend uses same-origin REST through Vite's loopback proxy. Hash routes keep
 all eleven pages navigable without production routing infrastructure. Project/camera
-state lives above page components; language changes replace resources, not the
-workspace state. Locale preference alone persists in localStorage, with an explicit
-session-only notice if storage is blocked. German is the default and Turkish has
-the same translation shape. Page headings, navigation, selectors, notices, errors,
-empty/loading states and planned capabilities use centralized resources.
+and comparison intent live above page components. Locale and theme providers never
+key/remount the workspace by preference; changing either preserves project, camera,
+date and hour selections. Locale and theme preferences persist in separate
+localStorage keys with session-only notices if storage is blocked. Selection intent
+remains in memory across routes and is not persisted on reload.
+
+German (`de`, default), English (`en`) and Turkish (`tr`) have identical centralized
+translation shapes and are mandatory for future features. Shared Intl formatters
+handle dates, hours and numbers. Comparison dates are ISO civil strings and capture
+hours are integers: a UTC formatting anchor prevents browser-zone date shifts and
+does not establish capture evidence. The header's Today date is the current browser
+date, distinct from selected camera dates and future real capture instants.
+
+`ThemeProvider` owns Light/Dark/System preference and resolved light/dark state.
+New users default to Light regardless of OS. System uses a media-query listener;
+explicit Light/Dark stops following it. The header toggle selects the opposite
+resolved theme explicitly, while Settings exposes all modes. The root `data-theme`
+selects semantic CSS tokens and native `color-scheme`; components share one stylesheet.
+Tokens include statuses, inputs, disabled states, tables and visualization roles.
+No additional UI framework or external service is introduced.
+
+`Comparison` is a controlled view over typed A/B selection records. It exposes two
+native date controls and two 24-hour selectors, both initially 12:00 with no selected
+dates. Hour options are unverified reference slots. Empty image panels and unknown
+dataset-range text remain visible; only the chosen civil span/calendar-day count is
+computed. No image API, availability service, capture timestamp, registration or
+analysis result is invented. Future integration must replace unverified options with
+authorized manifest-backed availability and frame IDs; zoom/slider remain future work.
 
 Configuration responsibilities: camera profiles describe source/capture geometry
 and semantics; `backend/app/config.py` describes application mode; Vite proxy/server

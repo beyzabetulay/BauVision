@@ -25,7 +25,8 @@ does not certify security, accessibility, performance or regulatory compliance.
 | NFR-BCK-001 | Backup/recovery | IT approves retention, RPO/RTO, encryption and owners. Before production, restore metadata, originals, review history and immutable datasets into an isolated company environment; verify hashes and record achieved recovery time/data-loss interval against approved targets. |
 | NFR-EXT-001 | Extensibility | An engine import/profile-loading smoke test succeeds while optional API/ORM/CV packages are blocked. Future alternate source adapters implement the same accounting/provenance contract without changing timestamp/domain logic. |
 | NFR-EXT-002 | No mandatory external services | Core processing works without cloud accounts, external APIs, public CDNs, remote fonts or license-validation calls. All browser resources and OCR language data are company-hosted. Package acquisition is a separately approved provisioning step. |
-| NFR-I18N-001 | Internationalization | German is default; Turkish covers all critical workflows. Locale tests detect missing translation keys, preserve canonical IDs/ISO metadata and format dates in the camera zone without relying on browser-local time. |
+| NFR-I18N-001 | Internationalization | German is default; German, English and Turkish are mandatory for all current/future UI, accessibility labels and status/error states. Tests enforce nonempty translation-key parity, persisted preferences, document language and locale-aware date/time/number formatting without resetting scope/date/hour selections. Civil dates must not shift through browser timezone conversion; actual capture instants use the explicit camera zone. No external translation service. |
+| NFR-UX-002 | Reusable appearance preferences | Light/Dark/System use shared semantic tokens across all pages, preserve the orange accent and default new users to Light. Test persistence, live system changes, header/Settings synchronization, storage failure, keyboard controls and selection preservation. Test critical text pairs ≥4.5:1 and focus against surface ≥3:1 in both palettes, including input/selected/status roles; do not infer full accessibility certification from token tests. |
 | NFR-OPS-001 | Observability | Job status exposes stage, counters, classified errors and sanitized diagnostics. Logs are local/company-controlled with rotation and disk quotas; disabling outbound traffic loses no required observability. |
 | NFR-DATA-001 | Retention and deletion | IT/data owners approve retention and project deletion policies. Deletion previews referenced sources/revisions/subsets; audited deletion never corrupts another project or leaves unauthorized public exports. Backups and legal retention follow approved policy. |
 
@@ -33,3 +34,6 @@ Authentication, authorization, backup, performance, Windows and accessibility ga
 are unimplemented. Foundation evidence covers configuration/dependency boundaries,
 synthetic API contracts, frontend component/build checks and local HTTP wiring;
 it does not certify operational gates. See the [completion review](../planning/foundation-completion-review.md).
+The [UI refinement review](../planning/ui-refinement-review.md) separately records
+user-supplied manual baseline feedback, updated preference/comparison tests and
+browser verification limits.

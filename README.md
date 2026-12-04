@@ -13,8 +13,15 @@ validated image-dataset pipeline.
 - Local FastAPI health API and explicitly synthetic catalog (two projects, two
   cameras per project). No filesystem discovery, imports, jobs or analysis results.
 - React/TypeScript/Vite application with eleven navigable pages, reusable layout,
-  synthetic project/camera selection, German/Turkish translations and persistent
-  language preference. Switching language preserves the selected scope and page.
+  synthetic project/camera selection and mandatory German/English/Turkish resources.
+  German is the new-user default; locale-aware date/time/number formatting and
+  persisted language preference preserve scope, page, date and hour selections.
+- Reusable Light/Dark/System themes with Light as the new-user default, shared
+  semantic tokens, a header quick toggle and synchronized Settings controls.
+  System follows live OS/browser changes; preferences persist in localStorage.
+- Bildvergleich scaffold with two independent dates and hourly selectors, visible
+  selections, noon defaults, selected-range information and two empty image panels.
+  Dataset range and image availability remain explicitly unknown; no images are fetched.
 - Dashboard placeholders for images, coverage, processing, construction progress and
   schedule deviation. All unavailable business functions are explicitly labeled.
 - Synthetic Python/frontend tests, architecture, requirements and review records.
@@ -67,6 +74,7 @@ From `frontend/`:
 
 ```bash
 npm test
+npm run typecheck
 npm run build
 npm run test:e2e -- --list
 ```
@@ -76,6 +84,9 @@ engine suite. Test files remain under ignored `.pytest_tmp/`. Playwright discove
 is not browser execution. Browser binaries are not provisioned by this task; running
 `npm run test:e2e` requires a separately approved local browser installation. See the
 [completion review](docs/planning/foundation-completion-review.md) for exact evidence.
+The newer [UI refinement review](docs/planning/ui-refinement-review.md) separates
+user-supplied manual baseline acceptance from current automated checks. No browser
+execution or manual acceptance of the new controls is inferred from that feedback.
 
 ## Dependencies and provisioning
 
@@ -91,8 +102,9 @@ installation contract. Frontend versions and integrity hashes are recorded in
 `frontend/package-lock.json`. Repository-local npm configuration disables lifecycle
 scripts, audit, funding and update notifications.
 
-Registry access requires explicit approval. It was approved for this task's scoped
-project dependencies; no system packages or browser binaries were installed.
+Registry access requires explicit approval. Earlier foundation provisioning was
+approved; this UI refinement adds no dependencies and uses no registry or translation
+service. No system packages or browser binaries were installed.
 For separately approved future provisioning, see the
 [development workflow](docs/planning/development-workflow.md). Runtime HTTP stays
 on loopback; external storage, telemetry exporters, CDNs and cloud processing are
@@ -112,11 +124,12 @@ not configured.
 | [Workflow](docs/planning/development-workflow.md) | Local commands, provisioning, testing and reviewed Git commits |
 | [Research](docs/research/ocr-experiments.md) | Supplied pilot evidence and independent validation needs |
 | [Completion review](docs/planning/foundation-completion-review.md) | Severity-classified findings, evidence and remaining limits |
+| [UI refinement](docs/planning/ui-refinement-review.md) | Three-language preferences, themes, comparison controls and acceptance provenance |
 | [Historical review](docs/planning/foundation-review.md) | Previous task snapshot before Git delivery became authorized |
 | [German help plan](docs/user-guide/README.md) | Planned employee-facing documentation |
 
 ```text
-frontend/              Local React shell, DE/TR resources and frontend tests
+frontend/              Local React shell, DE/EN/TR, semantic themes and frontend tests
 backend/               FastAPI application settings, REST schemas/services and tests
 src/baufortschritt/     Independent engine configuration foundation
 configs/profiles/      Synthetic camera profile; local profiles are ignored
@@ -136,3 +149,8 @@ validation. Hosting, identity provider, storage and retention remain open decisi
 
 Follow [AGENTS.md](AGENTS.md). Local review branch: `chore/project-foundation`.
 Do not automatically merge, push or begin the next dataset feature.
+
+Language and appearance preferences survive reloads. Project/camera/date/hour intent
+is retained while navigating or switching preferences in the current session, not
+persisted across reloads. Native calendar popup presentation follows browser/OS
+capabilities; formatted selected values use the chosen application language.

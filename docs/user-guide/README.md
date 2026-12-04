@@ -2,7 +2,8 @@
 
 Technical specifications remain in English. Employee-facing help will be written
 in German and reviewed with construction/project managers before application release.
-Turkish UI translations are also required; help translation scope needs product review.
+German, English and Turkish UI translations are mandatory for every feature; help
+translation scope needs product review.
 This file is a plan, not instructions for features that already exist.
 
 | Planned German topic | Required content |
@@ -16,6 +17,7 @@ This file is a plan, not instructions for features that already exist.
 | Berichte exportieren | Scope/revision, missing evidence and approved download handling |
 | Soll–Ist verstehen | Planned versus observed/unknown, schedule revisions and interpretation limits |
 | Hilfe und Datenschutz | Company support contact policy, no external upload, access and retention |
+| Sprache und Darstellung | Deutsch/English/Türkçe; Hell/Dunkel/System in Settings, header quick toggle, saved preferences and unchanged comparison selections |
 
 Use plain German terms and examples made exclusively from synthetic data. Missing
 12:00 captures must be described as missing, and selected alternatives explicitly

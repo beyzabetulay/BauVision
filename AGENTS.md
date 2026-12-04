@@ -41,7 +41,7 @@ cancellation and progress reporting without tying the engine to an executor.
 Use the existing `.venv` and pytest. Run `.venv/bin/python -m pytest` on Linux;
 keep generated test files within the workspace (`.pytest_tmp/`). Root pytest includes
 backend tests; `pytest tests` runs the engine suite alone. Frontend changes require
-`npm test` and `npm run build` in `frontend/`. Keep browser tests distinct from test
+`npm test`, `npm run typecheck` and `npm run build` in `frontend/`. Keep browser tests distinct from test
 discovery and report missing browsers honestly. Do not download browsers without
 approval. Tests must be offline and synthetic, with no installed OCR tools or media required for the
 foundation. Cover meaningful invariants, failure cases and dependency boundaries.
@@ -69,7 +69,18 @@ repository as a workaround.
 ## Documentation and traceability
 
 Use English for code, identifiers, commits and technical documentation. Plan German
-user-facing help and German/Turkish application translations. Link changes and tests
+user-facing help. German (`de`, default), English (`en`) and Turkish (`tr`) are
+mandatory for every current and future user-facing feature, including accessibility
+labels and status/error states. Keep centralized translation-key parity and use the
+shared locale-aware date/time/number formatters. Preserve canonical date/hour
+selection values when changing locale; never reinterpret civil dates through the
+browser timezone or infer capture timestamps from a selection.
+
+Use the shared Light/Dark/System theme provider and semantic CSS tokens. Light is
+the new-user default. Persist locale/theme preferences, follow OS/browser changes
+in System mode, and keep header/Settings controls synchronized. Do not fork complete
+stylesheets or reset project/camera/date/hour intent when preferences change.
+Link changes and tests
 to stable requirement IDs in `docs/requirements`. Do not renumber or recycle IDs;
 mark superseded requirements explicitly. Keep README, changelog, architecture and
 ADRs consistent with actual implementation. Unconfirmed decisions are Proposed.
@@ -81,3 +92,8 @@ OCR, computer vision, media processing, database infrastructure or the next feat
 Use only synthetic catalogs in the unauthenticated scaffold. Authentication and project authorization
 must precede real multi-user deployment. Do not infer metric excavation volumes or
 complete progress from one camera without independent supporting evidence.
+
+Treat the comparison page as a controlled UI scaffold until dataset retrieval is
+implemented. Hour options are unverified reference slots; empty image placeholders
+and an unknown dataset period do not prove missing captures. Keep user-supplied
+manual acceptance separate from independently executed automated test evidence.

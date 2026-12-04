@@ -83,14 +83,16 @@ Do not place user data in scratch directories. Installed-wheel smoke checks must
 assert imports come from the wheel installation, not pytest's injected source path.
 
 The local HTTP smoke launches and stops only the repository backend/Vite processes,
-uses fixed loopback ports 8000/5173, writes logs under `.build-tmp/`, and refuses to
-reuse another server. It validates real HTTP/proxy wiring, not browser rendering.
+uses fixed loopback ports 8000/5173 and writes logs under `.build-tmp/`. It validates
+HTTP/proxy responses, not browser rendering or exclusive fresh-server ownership if
+these ports already serve the local application. It never stops unrelated processes.
 A restricted environment may require narrow local-socket approval for this command.
 
 Frontend checks from `frontend/`:
 
 ```bash
 npm test
+npm run typecheck
 npm run build
 npm run test:e2e -- --list
 ```

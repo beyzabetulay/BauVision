@@ -4,13 +4,28 @@ Changes follow Conventional Commits; Unreleased does not imply a deployed releas
 
 ## Unreleased
 
+### UI refinement
+
+- Added English to mandatory German/English/Turkish resources, translation parity,
+  document language metadata and shared civil-date/hour/number formatting.
+- Added persistent Light/Dark/System preferences, semantic light/dark palettes,
+  System media-query updates and synchronized header/Settings controls. Preserved
+  the accepted light layout and orange accent; added no dependencies or UI framework.
+- Replaced the generic Bildvergleich placeholder with independent A/B calendar and
+  hourly controls, noon defaults, selected-range text and empty image panels.
+  Scope/date/hour selections survive preference changes; actual image retrieval
+  and availability remain unavailable.
+- Added preference, System behavior, selection-preservation, translation and token
+  contrast tests; expanded the browser spec without claiming browser execution.
+- Recorded user-supplied manual baseline feedback separately from automated evidence.
+
 ### Added
 
 - Local FastAPI health/synthetic catalog scaffold and offline ASGI tests, with no
   upload/storage/processing endpoints and no production mode.
 - React/TypeScript/Vite shell with eleven pages, synthetic project/camera selection,
   accessible navigation, honest unavailable states and responsive desktop layout.
-- Central German/Turkish resources, persisted locale preference and state-preserving
+- Central German/English/Turkish resources, persisted locale preference and state-preserving
   language switching; component/client tests and a Playwright integration spec.
 - Reviewed Python development pins and npm integrity lock, with local-only caches.
 - Requirements, architecture/storage design, seven ADRs, roadmap, research summary,

@@ -1,7 +1,8 @@
 # Frontend requirements and employee workflows
 
 The frontend is a core product deliverable. A local shell now implements navigation,
-synthetic selections, honest placeholders and German/Turkish switching. Business
+synthetic selections, honest placeholders, German/English/Turkish switching,
+Light/Dark/System preferences and independent comparison date/hour controls. Business
 workflows below remain future requirements unless marked as scaffold scope. Target: React, TypeScript,
 Vite, Vitest and Playwright. Scope: FR-APP-001–006, FR-INT-003, NFR-UX-001,
 NFR-I18N-001 and NFR-AUTH-001/002.
@@ -15,10 +16,19 @@ scaffold test does not implement image comparison, imports or real project manag
 | --- | --- |
 | FE-SCF-001 | All eleven requested pages have working keyboard-accessible navigation, headings and unknown-route recovery. Unimplemented pages explicitly state planned/unavailable. |
 | FE-SCF-002 | Dashboard shows selected synthetic project/camera and unavailable images, coverage, processing, construction progress and deviation. No percentages, fabricated results or fallback project data are presented. |
-| FE-SCF-003 | German defaults, Turkish has matching centralized resources, language preference persists when storage is available and storage failure remains usable. Switching languages preserves page/project/camera and does not refetch the catalog. |
+| FE-SCF-003 | German defaults; English and Turkish have identical nonempty centralized translation keys for all existing and future user-facing controls, pages, states and accessibility labels. Preference persists across reloads when storage is available; failures remain usable. Switching locale updates document metadata and locale-aware formatting, preserves page/project/camera/date/hour and does not refetch the catalog. |
 | FE-SCF-004 | Synthetic project/camera selectors use the local REST catalog. Switching project clears camera selection and removes the previous project's camera choices. |
 | FE-SCF-005 | Loading, empty, invalid-response and network-error states are distinguishable. Requests have a timeout, retry and unmount cancellation; failure cannot present a synthetic success fallback. |
 | FE-SCF-006 | Local health/demo API, frontend type/build and component/client tests pass with no external runtime services or CDN assets. Browser discovery and actual Playwright execution are reported separately. |
+| FE-SCF-007 | The comparison scaffold has independent A/B date and hour selectors, visible selections, two side-by-side empty image panels and 12:00 defaults. Changing A never changes B. Show the selected chronological range/calendar-day count and explicitly unknown dataset range; no option implies verified availability and no image request/results are fabricated. Preserve intent across navigation, language and theme changes. |
+
+## Permanent appearance requirements
+
+| ID | Acceptance criteria |
+| --- | --- |
+| FE-THM-001 | Provide Light, Dark and System with Light as the initial new-user default even on a dark OS. Persist the selected mode across reloads; reject corrupt stored modes and remain usable if browser storage is blocked. |
+| FE-THM-002 | Header light/dark toggle and Settings Light/Dark/System select share state. System follows live OS/browser preference updates; explicit Light/Dark overrides them. Header toggling selects an explicit mode, and listeners are removed on exit/unmount. All controls have localized labels and native keyboard operation. |
+| FE-THM-003 | All pages use one stylesheet with centralized semantic light/dark tokens for surfaces, text, borders, accent, hover/selection/focus, inputs/disabled controls, statuses and future tables/visualizations. Preserve the orange identity and accepted light layout. Test key text pairs at contrast ≥4.5:1 and focus against the surface at ≥3:1; manual browser/accessibility validation remains required. |
 
 ## Application pages
 
@@ -36,6 +46,13 @@ scaffold test does not implement image comparison, imports or real project manag
 | FE-NAV-010 | Einstellungen | Configure permitted camera/profile settings, language and access-sensitive actions with validation and version history. Changes must not silently mutate past dataset revisions. |
 
 ## Bildvergleich interaction
+
+FE-SCF-007 now implements selection intent and empty panels. The real dataset
+availability/retrieval, verified capture hours, zoom/slider and heatmap criteria
+below remain future work; the existence of selectors does not satisfy those gates.
+Date controls start empty and accept valid civil dates independently, including
+reversed A/B order. The selected range is not an available dataset period. All 24
+hour options are explicitly unverified reference slots, not known captures.
 
 | ID | Acceptance criteria |
 | --- | --- |
@@ -72,12 +89,18 @@ comparison defaults never silently promote them.
 
 ## Language and usability
 
-Use translation keys from the first UI implementation, with `de` as default and
-`tr` as additional supported language. Keep code/API identifiers in English. Format
-dates/times by locale but use the camera time zone, prominently displayed. German
+Use centralized translation keys for every current and future user-facing feature:
+German (`de`, default), English (`en`) and Turkish (`tr`) are mandatory. No external
+translation services. Keep code/API identifiers in English. Format dates, times and
+numbers through shared Intl helpers. Civil date selections remain ISO date strings
+and hours remain integers; UTC is only a formatting anchor for civil values, not
+an inferred capture instant. Actual future timestamps must use the camera zone,
+prominently displayed. German
 user-facing help is planned in [user-guide](../user-guide/README.md).
 
 Calendar status, slider position, import progress and errors require accessible
 names and screen-reader announcements. Test keyboard operation, focus recovery,
 contrast and non-color indicators, plus loading, empty, missing, pending,
 unauthorized and failed states in Vitest and Playwright with synthetic responses.
+Manual baseline acceptance and current automated evidence are recorded separately
+in the [UI refinement review](../planning/ui-refinement-review.md).

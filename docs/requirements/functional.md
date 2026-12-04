@@ -56,7 +56,7 @@ Frontend details use additional FE IDs in [frontend.md](frontend.md).
 | FR-APP-002 | C | Bildvergleich has two independent calendar date controls and independent available-hour choices. Changing one side preserves the other selection; both retrieve actual authorized stored frame IDs. See FE-CMP-001–008. |
 | FR-APP-003 | C | Show available, missing and unverified dates/hours with text and visual indicators. Default to 12:00. A missing noon capture shows an explicit absence and labeled alternatives requiring employee selection; never substitute silently. |
 | FR-APP-004 | C/V | Provide side-by-side comparison, synchronized zoom and before/after slider; retain independent timestamps, offsets, verification state and provenance labels. Heatmaps arrive only after a validated V milestone and must identify algorithm/version and limitations. |
-| FR-APP-005 | A | Default to German; support Turkish through translation resources and locale-aware formatting. All critical import, missing-data, review and permission messages render in both languages without changing canonical metadata. |
+| FR-APP-005 | A | Default to German; German, English and Turkish are mandatory for all current and future user-facing features through centralized resources and locale-aware date/time/number formatting. All critical import, missing-data, review and permission messages render in all three languages without changing canonical metadata or selection intent. |
 | FR-APP-006 | A | Export authorized reports and dataset/subset references with revision and provenance. A synthetic export contains only the requested project/camera and reports unresolved/missing slots; no hidden substitution or private filesystem paths. |
 
 ## Future construction analysis

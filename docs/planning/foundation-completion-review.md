@@ -1,5 +1,9 @@
 # Foundation completion review
 
+Historical snapshot before UI refinement. The [UI refinement review](ui-refinement-review.md)
+records later English localization, reusable themes and comparison controls; the
+counts and unimplemented-control statements below describe the earlier delivery.
+
 Review date: 2026-12-04. Scope: existing foundation review, configuration corrections,
 minimal local application scaffold, independent verification and local Git delivery.
 The [historical report](foundation-review.md) is retained as the earlier task snapshot.
