@@ -26,6 +26,7 @@ const tr: typeof de = {
     resolved: 'Geçerli tema', storageHint: 'Görünüm tercihi kaydedilemedi. Bu oturum için geçerlidir.',
   },
   comparison: {
+    dateHint: 'Tarih alanları tarayıcının görünümünü izler. Seçilen tarihler ayrıca uygulama dilinde gösterilir.',
     sideA: 'Görüntü A', sideB: 'Görüntü B', dateA: 'Tarih A', dateB: 'Tarih B',
     hourA: 'Çekim saati A', hourB: 'Çekim saati B', selectedDate: 'Seçilen tarih',
     selectedHour: 'Seçilen referans saati', noDate: 'Tarih seçilmedi',

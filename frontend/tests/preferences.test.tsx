@@ -55,6 +55,26 @@ it('has identical nonempty translation leaves in German, English and Turkish', (
 });
 
 it.each([
+  ['de', 'Dunkles Design aktivieren', 'Helles Design aktivieren'],
+  ['en', 'Switch to dark theme', 'Switch to light theme'],
+  ['tr', 'Koyu temayı etkinleştir', 'Açık temayı etkinleştir'],
+])('provides an icon-only toggle with localized name and tooltip in %s', async (locale, darkLabel, lightLabel) => {
+  localStorage.setItem('baufortschritt.locale', locale);
+  const user = userEvent.setup();
+  render(<App />);
+  const button = screen.getByRole('button', { name: darkLabel });
+  expect(button).toHaveAttribute('title', darkLabel);
+  expect(button.textContent).toBe('');
+  expect(button.querySelector('svg')).toHaveAttribute('data-icon', 'moon');
+  expect(button.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  button.focus();
+  await user.keyboard('{Enter}');
+  expect(screen.getByRole('button', { name: lightLabel })).toHaveAttribute('title', lightLabel);
+  expect(button.querySelector('svg')).toHaveAttribute('data-icon', 'sun');
+  expect(localStorage.getItem('baufortschritt.theme')).toBe('dark');
+});
+
+it.each([
   ['de', '8. Mai 2026', '1.234,5'],
   ['en', 'May 8, 2026', '1,234.5'],
   ['tr', '8 Mayıs 2026', '1.234,5'],

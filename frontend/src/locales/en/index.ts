@@ -26,6 +26,7 @@ const en: typeof de = {
     resolved: 'Current theme', storageHint: 'Your appearance preference could not be saved. It applies to this session.',
   },
   comparison: {
+    dateHint: 'Date fields follow browser presentation. Selected dates are also displayed in the application language.',
     sideA: 'Capture A', sideB: 'Capture B', dateA: 'Date A', dateB: 'Date B',
     hourA: 'Capture hour A', hourB: 'Capture hour B', selectedDate: 'Selected date',
     selectedHour: 'Selected reference hour', noDate: 'No date selected',

@@ -6,6 +6,7 @@ export function isCalendarDate(value: string): boolean {
 }
 
 export function createFormatters(locale: string) {
+  locale = ({ de: 'de-DE', en: 'en-US', tr: 'tr-TR' } as Record<string, string>)[locale] ?? locale;
   const date = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' });
   const hour = new Intl.DateTimeFormat(locale, {
     hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC',

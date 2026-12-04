@@ -24,6 +24,7 @@ const de = {
     resolved: 'Aktuelles Design', storageHint: 'Die Darstellung konnte nicht gespeichert werden. Sie gilt für diese Sitzung.',
   },
   comparison: {
+    dateHint: 'Das Datumsfeld folgt der Browserdarstellung. Die gewählten Daten werden zusätzlich in der Anwendungssprache angezeigt.',
     sideA: 'Aufnahme A', sideB: 'Aufnahme B', dateA: 'Datum A', dateB: 'Datum B',
     hourA: 'Aufnahmestunde A', hourB: 'Aufnahmestunde B', selectedDate: 'Gewähltes Datum',
     selectedHour: 'Gewählte Referenzstunde', noDate: 'Kein Datum ausgewählt',

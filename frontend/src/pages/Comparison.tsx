@@ -8,7 +8,7 @@ interface Props {
 }
 
 export function Comparison({ selection, onChange }: Props) {
-  const { t, format } = useLocale();
+  const { t, format, locale } = useLocale();
   const dates = [selection.left.date, selection.right.date];
   const range = dates.every(isCalendarDate) ? [...dates].sort() : null;
   const days = range
@@ -33,6 +33,7 @@ export function Comparison({ selection, onChange }: Props) {
               {isLeft ? t.comparison.dateA : t.comparison.dateB}
               <input
                 id={`comparison-${side}-date`} type="date" min="0001-01-01" max="9999-12-31"
+                lang={locale} aria-describedby="comparison-date-hint"
                 value={capture.date}
                 onChange={event => {
                   const date = event.target.value;
@@ -63,6 +64,7 @@ export function Comparison({ selection, onChange }: Props) {
         </section>;
       })}
     </div>
+    <p className="muted comparison-date-hint" id="comparison-date-hint">{t.comparison.dateHint}</p>
     <section className="panel comparison-range" aria-labelledby="comparison-range-title">
       <h2 id="comparison-range-title">{t.comparison.range}</h2>
       {range && days !== null ? <>

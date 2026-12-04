@@ -13,6 +13,7 @@ it('provides independent date/hour controls with noon defaults and honest image 
   const user = userEvent.setup();
   render(<App />);
   expect(screen.getByLabelText('Datum A')).toHaveValue('');
+  expect(screen.getByLabelText('Datum A')).toHaveAttribute('lang', 'de');
   expect(screen.getByLabelText('Datum B')).toHaveValue('');
   expect(screen.getByLabelText('Aufnahmestunde A')).toHaveValue('12');
   expect(screen.getByLabelText('Aufnahmestunde B')).toHaveValue('12');
@@ -51,6 +52,7 @@ it('preserves project, camera, date and hour across languages, themes and route 
   expect(screen.getByLabelText('Selected construction project')).toHaveValue('synthetic-project-a');
   expect(screen.getByLabelText('Selected camera')).toHaveValue('synthetic-camera-a-2');
   expect(screen.getByLabelText('Date A')).toHaveValue('2026-05-08');
+  expect(screen.getByLabelText('Date A')).toHaveAttribute('lang', 'en');
   expect(screen.getByLabelText('Date B')).toHaveValue('2026-06-02');
   expect(screen.getByLabelText('Capture hour A')).toHaveValue('9');
   expect(screen.getByLabelText('Capture hour B')).toHaveValue('17');
@@ -62,6 +64,7 @@ it('preserves project, camera, date and hour across languages, themes and route 
   await user.selectOptions(within(screen.getByRole('main')).getByLabelText('Language'), 'tr');
   await user.click(screen.getByRole('link', { name: /Görüntü karşılaştırma/ }));
   expect(screen.getByLabelText('Tarih A')).toHaveValue('2026-05-08');
+  expect(screen.getByLabelText('Tarih A')).toHaveAttribute('lang', 'tr');
   expect(screen.getByLabelText('Tarih B')).toHaveValue('2026-06-02');
   expect(screen.getByLabelText('Çekim saati A')).toHaveValue('9');
   expect(screen.getByLabelText('Çekim saati B')).toHaveValue('17');
