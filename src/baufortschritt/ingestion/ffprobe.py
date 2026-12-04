@@ -46,6 +46,9 @@ def _rate(value: object) -> Fraction | None:
         return None
     if isinstance(value, bool) or not isinstance(value, (str, int, Decimal)) or len(str(value)) > 128:
         raise ValueError("Invalid frame rate")
+    # A short JSON exponent must not expand into an enormous Fraction integer.
+    if isinstance(value, Decimal) and (not value.is_finite() or abs(value.as_tuple().exponent) > 128):
+        raise ValueError("Invalid frame rate")
     if isinstance(value, str) and re.fullmatch(r"[0-9]+(?:/[0-9]+|\.[0-9]+)?", value) is None:
         raise ValueError("Invalid frame rate")
     result = Fraction(value)
