@@ -29,3 +29,13 @@ Alternatives: image blobs inside the relational database (backup/serving tradeof
 filenames-only archives (lose evidence), daily/weekly physical copies (waste storage),
 mandatory cloud object storage (outside policy).
 Traceability: FR-DAT-001–009, FR-ING-006–010, NFR-REP-001, NFR-FILE-002.
+
+## Source-inventory implementation note
+
+The metadata milestone separates SHA-256/size content identity, SourceId registration
+identity, private local reference and observed file identity. Equal bytes can have
+independent project/camera/profile/location registrations. Duplicate IDs returned
+by the in-memory workflow are project-scoped. This is not a database schema or a
+change from Proposed status for permanent storage/publication. See the
+[inventory specification](../architecture/source-inventory.md) for implemented scope,
+mutation checks and unimplemented persistence/snapshot guarantees.

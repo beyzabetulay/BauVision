@@ -6,8 +6,9 @@ uses synthetic fixtures before separately approved company validation.
 
 | Milestone | Scope and requirement traceability | Exit gate |
 | --- | --- | --- |
-| F: project foundation | Validated package/config, requirements, architecture, tests, research separation and local application shell; partial FR-PRJ-003/004, FE-SCF-001–006, NFR-MNT/TST/EXT | Offline checks pass, limitations documented and reviewed logical local commits on foundation branch. See the completion review for executed evidence. |
-| D1: source inventory and contracts | FR-ING-001/002/003/008, FR-PRJ-002/004; manifest/accounting draft | Approve source/manifest schema and adapter contracts. Synthetic MP4/WebM/image sources preserve hashes and account for every decoded frame/member; errors report incomplete coverage. No OCR accuracy claims. |
+| F: project foundation | Validated engine, local shell, DE/EN/TR, Light/Dark/System, comparison intent and documented boundaries | Closed by user-authorized local fast-forward to main `d27f11f`; browser/Windows/production-readiness gates remain open. |
+| D1: source inventory | FR-INV-001–003; partial FR-ING-001/002/008 | Implemented on unmerged `feat/source-inventory`: typed associations, streaming identity, precise local header metadata, duplicate/conflict/mutation handling and synthetic tests. No decoded-frame accounting yet. |
+| D1b: sequential video ingestion | FR-ING-001/003/008/011 | Next separately authorized scope: sequential decoder adapter, full frame ordinals/rational media PTS, original-source identity and error/coverage/progress/cancellation accounting. No capture-time inference or silent repeated-frame filtering. |
 | D2: timestamp evidence and review records | FR-ING-004/005/009/010, FR-DAT-003 | Date/hour candidate separation, semantic profile checks, DST/error fixtures, null unknowns and evidence-based review decisions; independent pilot validation plan approved before OCR promotion. |
 | D3: reusable master dataset | FR-ING-006/007/011, FR-PRJ-005, FR-DAT-001–009 | Immutable publication, duplicate/collision handling, explicit gaps, manifests, daily/weekly references, repeat-run equivalence, cancellation/disk-full/concurrency integrity tests. This completes the first product milestone. |
 | A: secure employee application | FR-PRJ-001/002, FR-APP-001/005/006, FE-NAV, FE-THM, NFR-AUTH/ISO/I18N | FastAPI/React/PostgreSQL foundation, mandatory German/English/Turkish resources and reusable Light/Dark/System preferences, authorized project/camera/import/archive/review/report flows. Authentication and project policy tested before real multi-user access. |
@@ -18,11 +19,11 @@ uses synthetic fixtures before separately approved company validation.
 
 ## Recommended next branch
 
-After human review of the completed foundation branch:
-`feat/source-inventory`. Begin D1 with source inventory/provenance contracts and
-synthetic fixtures; do not jump directly into production OCR. Before media adapters,
-confirm local FFmpeg availability and approved tool versions within the permitted
-environment. Missing tools are a reported prerequisite, not authorization to install.
+After human review and a separately authorized merge of source inventory:
+`feat/video-ingestion`. Use sequential decoding and source/stream/frame provenance
+contracts described in D1b. It has not been started. Do not begin OCR, infer capture
+timestamps or generate a permanent dataset. Native tool availability/versions are
+explicit prerequisites, not authorization to install system packages.
 
 ## Decisions requiring owners
 

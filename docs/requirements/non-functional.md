@@ -20,7 +20,7 @@ does not certify security, accessibility, performance or regulatory compliance.
 | NFR-ISO-001 | Multi-project isolation | With two synthetic projects, cross-project listings, direct object IDs, jobs, files, reports, exports and caches reveal zero unauthorized records. All lookups are scoped by authenticated project membership; IDs alone grant no access. |
 | NFR-AUTH-001 | Authentication | Before real multi-user deployment, every API/media/job/export route rejects unauthenticated access; sessions expire/revoke and logout works. Identity provider, session strategy and service-account policy require IT approval. No anonymous production mode. |
 | NFR-AUTH-002 | Project-level authorization | Proposed viewer/reviewer/manager/admin capabilities must be approved and deny by default. Tests cover each operation and role, including direct object access, camera access, manual review, import, cancellation and exports across projects. |
-| NFR-FILE-001 | Safe file handling | Reject traversal, absolute paths, symlink escapes, unsupported media and executable upload content. Archive extraction enforces member count, expanded-byte and compression-ratio limits. Never build shell commands from user input; enforce upload/decoder runtime and file-size limits. |
+| NFR-FILE-001 | Safe file handling | Reject traversal, absolute names and symlink escapes in untrusted upload/archive/storage names; reject unsupported media and executable upload content. Engine runtime may receive an explicitly caller-authorized local reference, including an absolute path, contained within its authorized root; no arbitrary-path endpoint. Test both authorized references and escaping paths. Archive extraction enforces member count, expanded-byte and compression-ratio limits. Never build shell commands from user input; enforce upload/decoder runtime and file-size limits. |
 | NFR-FILE-002 | Safe publication | Atomic publication and exclusive revision creation tolerate concurrent writers and interrupted writes. Fault-injection tests prove existing revisions and source hashes remain intact. Validate resolved storage destinations remain within the authorized project root. |
 | NFR-BCK-001 | Backup/recovery | IT approves retention, RPO/RTO, encryption and owners. Before production, restore metadata, originals, review history and immutable datasets into an isolated company environment; verify hashes and record achieved recovery time/data-loss interval against approved targets. |
 | NFR-EXT-001 | Extensibility | An engine import/profile-loading smoke test succeeds while optional API/ORM/CV packages are blocked. Future alternate source adapters implement the same accounting/provenance contract without changing timestamp/domain logic. |
@@ -37,3 +37,10 @@ it does not certify operational gates. See the [completion review](../planning/f
 The [UI refinement review](../planning/ui-refinement-review.md) separately records
 user-supplied manual baseline feedback, updated preference/comparison tests and
 browser verification limits.
+
+Source inventory adds partial evidence for NFR-SEC/FILE/REP/EXT/TST: path-free records,
+sanitized errors, bounded hashing, authorized roots, precise metadata, profile/tool
+provenance and synthetic native/dependency tests. It is not a native sandbox or
+filesystem snapshot; response limits apply after capture and hostile mutation races,
+OS process quotas, persistence and authorization remain future release requirements.
+See the [source inventory specification](../architecture/source-inventory.md).

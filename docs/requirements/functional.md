@@ -34,6 +34,17 @@ Frontend details use additional FE IDs in [frontend.md](frontend.md).
 | FR-ING-010 | D | Never invent missing date, hour or finer precision. An hour-only fixture cannot produce an exact timestamp or inferred date from video PTS, file mtime, neighboring records or today's date. Explicit manual resolution records its evidence and actor. |
 | FR-ING-011 | D/A | Report progress, errors and cooperative cancellation. Every enumerated item has a terminal or resumable disposition; cancellation leaves no published partial dataset, preserves originals and reports a cancelled state distinct from failure. |
 
+## Source inventory milestone
+
+These are implemented metadata-only contracts. FR-ING-001/002/003 remain partial:
+source inventory does not enumerate decoded frames or archive members.
+
+| ID | Stage | Requirement and measurable acceptance criteria |
+| --- | --- | --- |
+| FR-INV-001 | D1 | Validate independent SourceId, project/camera/profile association and content identity. Tests prove unchanged registrations reuse IDs, conflicting explicit IDs cannot overwrite, equal bytes at different locations/cameras/projects remain independent, and duplicate references do not reveal another project's IDs. |
+| FR-INV-002 | D1 | Stream SHA-256 through bounded reads, contain authorized local paths, reject nonregular/escaping sources and detect observable mutation using file observations plus pre/post-inspection hashes. Failure of an injected inspector yields no registration; successful inspection preserves original payloads. No persistent database or path-bearing public record. |
+| FR-INV-003 | D1 | Inspect local video header JSON with an injected ffprobe boundary and no decoding heuristics/network protocols. Preserve rational rates, decimal durations and unknown fields; select a documented video stream and never estimate frame counts. Test missing tool/input/video, malformed/contradictory metadata, nonzero exit and timeout. Native synthetic MP4/WebM tests execute only with already-installed tools. |
+
 ## Master dataset
 
 | ID | Stage | Requirement and measurable acceptance criteria |
