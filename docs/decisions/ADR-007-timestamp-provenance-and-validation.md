@@ -1,0 +1,31 @@
+# ADR-007: Timestamp provenance and validation
+
+Status: Accepted (explicit evidence constraint). Date: 2026-12-04.
+
+## Context
+
+The pilot indicates hour-only OCR can help initial dataset construction, but an
+hour alone supplies neither a date nor an exact instant. Duplicate frames, camera
+clock errors, DST and OCR contradictions can create plausible false timestamps.
+
+## Decision
+
+Keep raw observations, candidate values, validation reasons and source/method/profile
+references. Accept only evidence-backed dates/hours; uncertain/conflicting values
+stay in review. Never invent missing date/time, borrow a neighboring timestamp or
+interpret video PTS as capture time. Separate local hourly slot from optional exact
+capture timestamp and its precision. Resolve offsets/folds explicitly; never guess
+DST order. Manual corrections require actor, reason, evidence and preserved history.
+
+## Consequences
+
+More records may require human review rather than false automatic completion.
+Timestamp filenames cannot be the evidence source. Missing noon captures are visible
+and alternatives explicitly selected. Pilot results are hypotheses for validation,
+not acceptance thresholds or production accuracy. The specific evidence-ranking
+policy and OCR acceptance thresholds remain unconfirmed.
+
+Alternatives: infer dates from filenames/mtime/current date, trust OCR confidence
+alone, force every frame into a complete timeline (fabricates certainty).
+Traceability: FR-ING-004/005/009/010, FR-DAT-001/003/005, FR-APP-003;
+see [research summary](../research/ocr-experiments.md).
