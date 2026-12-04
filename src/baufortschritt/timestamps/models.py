@@ -144,6 +144,9 @@ class FrameEvidence:
     state: ProcessingState
     fields: tuple[FieldEvidence,...]
     elapsed_seconds: float
+    frame_width: int
+    frame_height: int
+    rotation_ccw_degrees: int
     failure: ErrorCode | None = None
 
     def __post_init__(self):
@@ -157,3 +160,9 @@ class FrameEvidence:
         if (self.failure is not None)!=(self.state in {ProcessingState.FAILED,ProcessingState.CANCELLED}): raise ValueError('Inconsistent recognition failure')
         if self.state==ProcessingState.CANCELLED and self.failure!=ErrorCode.CANCELLED: raise ValueError('Invalid recognition cancellation')
         if len({f.field for f in self.fields})!=len(self.fields): raise ValueError('Duplicate evidence fields')
+        if type(self.frame_width)is not int or type(self.frame_height)is not int or min(self.frame_width,self.frame_height)<1:
+            raise ValueError('Invalid original frame dimensions')
+        if type(self.rotation_ccw_degrees)is not int or not -180<=self.rotation_ccw_degrees<=180:
+            raise ValueError('Invalid original rotation hint')
+        if any(a.roi.x+a.roi.width>self.frame_width or a.roi.y+a.roi.height>self.frame_height for f in self.fields for a in f.attempts):
+            raise ValueError('Evidence region exceeds original frame')

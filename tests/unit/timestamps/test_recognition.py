@@ -67,6 +67,9 @@ def test_plausible_primary_does_not_stop_and_conflicts_are_retained(ocr_profile,
     assert hour.attempts[0].candidate.normalized_text=='12'
     assert result.provenance==ocr_frame.provenance and result.pts==0 and result.time_base is None
     assert result.profile==CameraProfileReference.from_profile(ocr_profile)
+    assert (result.frame_width,result.frame_height,result.rotation_ccw_degrees)==(320,60,0)
+    rotated=TimestampRecognizer(backend).recognize(replace(ocr_frame,image=replace(ocr_frame.image,rotation_ccw_degrees=90)),ocr_profile)
+    assert rotated.rotation_ccw_degrees==90 and rotated.frame_width==320
     assert 'synthetic raw TSV' in evidence_json(result)
 
 
@@ -128,6 +131,7 @@ def test_streaming_consumer_reports_metrics_without_accumulating(ocr_profile,ocr
     assert len(records)==2 and consumer.progress.frames_processed==2
     assert consumer.progress.attempts==consumer.progress.parsed==8
     assert consumer.progress.execution_failures==0 and progress[-1]==consumer.progress
+    assert consumer.progress.state==ProcessingState.RUNNING  # Only the outer ingestion run knows EOF.
 
 
 def test_invalid_roi_and_scope_are_not_silently_repaired(ocr_profile,ocr_frame,backend):

@@ -73,7 +73,8 @@ class TimestampRecognizer:
         fields=[]
         count=0
         def result(state,failure=None):
-            return FrameEvidence(frame.provenance,reference,frame.image.pts,frame.image.time_base,state,tuple(fields),time.monotonic()-started,failure)
+            return FrameEvidence(frame.provenance,reference,frame.image.pts,frame.image.time_base,state,tuple(fields),time.monotonic()-started,
+                frame.image.width,frame.image.height,frame.image.rotation_ccw_degrees,failure)
         def check():
             if token.is_cancelled(): raise InventoryError(ErrorCode.CANCELLED)
             if time.monotonic()-started>settings.limits.frame_seconds or count>=settings.limits.max_attempts:
@@ -149,7 +150,8 @@ class RecognitionConsumer:
         self.progress=RecognitionProgress(old.frames_processed+1,old.attempts+len(attempts),
             old.parsed+sum(a.status==AttemptStatus.PARSED for a in attempts),old.empty+sum(a.status==AttemptStatus.EMPTY for a in attempts),
             old.malformed+sum(a.status==AttemptStatus.MALFORMED for a in attempts),old.conflicting_fields+sum(len(f.candidates)>1 for f in result.fields),
-            old.execution_failures+sum(a.status==AttemptStatus.ERROR for a in attempts),old.elapsed_seconds+result.elapsed_seconds,result.state)
+            old.execution_failures+sum(a.status==AttemptStatus.ERROR for a in attempts),old.elapsed_seconds+result.elapsed_seconds,
+            ProcessingState.RUNNING if result.state==ProcessingState.COMPLETED else result.state)
         if self.on_progress is not None: self.on_progress(self.progress)
         if result.state==ProcessingState.CANCELLED:
             self.token.cancel()
