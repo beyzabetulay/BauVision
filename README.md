@@ -1,0 +1,138 @@
+# Baufortschritt
+
+Company construction progress analysis application for construction managers,
+project managers and employees. The design supports future projects, cameras and
+input sources. The next product milestone is a reusable video/image-archive to
+validated image-dataset pipeline.
+
+## Implemented foundation
+
+- Framework-independent Python engine with validated, immutable camera profiles.
+- Portable IANA zone lookup, numeric timestamp-format grammar, Windows-reserved ID
+  rejection, bounded TOML loading and dimension-only timestamp-region checks.
+- Local FastAPI health API and explicitly synthetic catalog (two projects, two
+  cameras per project). No filesystem discovery, imports, jobs or analysis results.
+- React/TypeScript/Vite application with eleven navigable pages, reusable layout,
+  synthetic project/camera selection, German/Turkish translations and persistent
+  language preference. Switching language preserves the selected scope and page.
+- Dashboard placeholders for images, coverage, processing, construction progress and
+  schedule deviation. All unavailable business functions are explicitly labeled.
+- Synthetic Python/frontend tests, architecture, requirements and review records.
+
+No production OCR, video processing, CV algorithms, database, authentication,
+authorization or deployment is implemented. The backend refuses production mode.
+This scaffold is for local synthetic development only. Research remains separate;
+pilot OCR results are preliminary, not production accuracy.
+
+## Run locally
+
+Use the existing project virtual environment and installed frontend dependencies.
+No activation or automatic environment-file loading is required. From the repository
+root, start the backend in one terminal:
+
+```bash
+PYTHONPATH=src .venv/bin/python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+```
+
+In another terminal, enter `frontend/` and run:
+
+```bash
+npm run dev
+```
+
+Open `http://127.0.0.1:5173`. Vite proxies `/api` to the loopback backend. The API
+provides `/api/v1/health`, `/api/v1/demo/catalog` and `/api/v1/openapi.json`.
+Interactive API docs/CDN assets are disabled. Navigation and planned pages work if
+the API is unavailable; an explicit error/retry replaces synthetic selection.
+
+Windows PowerShell backend command from the root (separate Windows environment):
+
+```powershell
+$env:PYTHONPATH = "src"
+.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+```
+
+Run `npm run dev` from `frontend/` in a second terminal. Do not copy a Linux virtual
+environment to Windows. Windows runtime validation remains outstanding.
+
+## Verify offline
+
+From the repository root:
+
+```bash
+.venv/bin/python -m pytest
+```
+
+From `frontend/`:
+
+```bash
+npm test
+npm run build
+npm run test:e2e -- --list
+```
+
+Root pytest includes engine and backend ASGI tests; `pytest tests` selects only the
+engine suite. Test files remain under ignored `.pytest_tmp/`. Playwright discovery
+is not browser execution. Browser binaries are not provisioned by this task; running
+`npm run test:e2e` requires a separately approved local browser installation. See the
+[completion review](docs/planning/foundation-completion-review.md) for exact evidence.
+
+## Dependencies and provisioning
+
+Python 3.12+ and Node 22.12+ are required. `pyproject.toml` defines the engine and
+optional application/test extras. The engine runtime depends only on pinned `tzdata`;
+FastAPI/ORM/application modules never become engine dependencies. The engine wheel
+contains only `baufortschritt`; run the backend from repository source.
+
+`requirements-dev.lock` pins the Python development dependency closure tested on
+Linux; it is not a cross-platform, hash-verified production lock. The unchanged
+`requirements.txt` is an existing research snapshot and is not the application
+installation contract. Frontend versions and integrity hashes are recorded in
+`frontend/package-lock.json`. Repository-local npm configuration disables lifecycle
+scripts, audit, funding and update notifications.
+
+Registry access requires explicit approval. It was approved for this task's scoped
+project dependencies; no system packages or browser binaries were installed.
+For separately approved future provisioning, see the
+[development workflow](docs/planning/development-workflow.md). Runtime HTTP stays
+on loopback; external storage, telemetry exporters, CDNs and cloud processing are
+not configured.
+
+## Documents and structure
+
+| Document | Purpose |
+| --- | --- |
+| [Functional requirements](docs/requirements/functional.md) | Stable IDs, measurable criteria and delivery stages |
+| [Non-functional requirements](docs/requirements/non-functional.md) | Confidentiality, deployment, access control and operational gates |
+| [Frontend requirements](docs/requirements/frontend.md) | Scaffold acceptance and future calendar-based Bildvergleich |
+| [System architecture](docs/architecture/system.md) | Dependency direction, settings and future jobs |
+| [Dataset/storage](docs/architecture/dataset-storage.md) | Provenance, precision, collisions, DST and immutable publication |
+| [ADRs](docs/decisions/README.md) | Seven decisions, approval status and documented amendments |
+| [Roadmap](docs/planning/roadmap.md) | Dataset pipeline priority and release gates |
+| [Workflow](docs/planning/development-workflow.md) | Local commands, provisioning, testing and reviewed Git commits |
+| [Research](docs/research/ocr-experiments.md) | Supplied pilot evidence and independent validation needs |
+| [Completion review](docs/planning/foundation-completion-review.md) | Severity-classified findings, evidence and remaining limits |
+| [Historical review](docs/planning/foundation-review.md) | Previous task snapshot before Git delivery became authorized |
+| [German help plan](docs/user-guide/README.md) | Planned employee-facing documentation |
+
+```text
+frontend/              Local React shell, DE/TR resources and frontend tests
+backend/               FastAPI application settings, REST schemas/services and tests
+src/baufortschritt/     Independent engine configuration foundation
+configs/profiles/      Synthetic camera profile; local profiles are ignored
+tests/                 Engine unit/integration tests and synthetic fixture guidance
+docs/                  Requirements, architecture, decisions, roadmap and reviews
+experiments/           Preserved research, not production imports or committed data
+reports/, results/     Existing ignored output directories
+```
+
+## Security and development boundaries
+
+Use synthetic fixtures only. Do not inspect company media, BIM models, schedules or
+private information. Never commit secrets, original inputs or generated analysis
+outputs. No external processing/services or telemetry are authorized. Real deployment
+requires company IT approval, authentication, project authorization and recovery
+validation. Hosting, identity provider, storage and retention remain open decisions.
+
+Follow [AGENTS.md](AGENTS.md). Local review branch: `chore/project-foundation`.
+Do not automatically merge, push or begin the next dataset feature.

@@ -1,0 +1,145 @@
+# Development, Git and contribution workflow
+
+## Boundaries and configuration
+
+Stay inside `/home/beyza/Projects/Baufortschritt`, preserve existing work and use
+synthetic fixtures only. Follow [AGENTS.md](../../AGENTS.md). Registry access requires
+explicit approval; all approved installs/caches stay in the repository. No system
+packages, private files, external processing/storage, telemetry, remotes or pushes.
+
+Camera profiles belong in `configs/profiles`; application mode belongs in
+`backend/app/config.py`; local server/proxy settings belong in Vite configuration;
+future deployment credentials/identity/storage require company IT decisions.
+`.env.example` documents shell exports and is not loaded automatically. The local
+backend accepts `BAUFORTSCHRITT_ENV=development` or `test` and always serves synthetic
+metadata. It rejects production mode. Authentication/authorization are not implemented.
+
+## Provisioning after explicit registry approval
+
+Python 3.12+ and Node 22.12+ are required. Use a project-local virtual environment;
+do not install system packages or modify global tool configuration. The task used
+the existing `.venv` and approved project-only dependencies. On future approved
+provisioning runs, from the repository root:
+
+```bash
+mkdir -p .build-tmp
+TMPDIR="$PWD/.build-tmp" .venv/bin/python -m pip --isolated --disable-pip-version-check --cache-dir .pip-cache install --only-binary=:all: -r requirements-dev.lock
+TMPDIR="$PWD/.build-tmp" .venv/bin/python -m pip --isolated --no-index --disable-pip-version-check --no-cache-dir install --no-build-isolation --no-deps -e .
+```
+
+The second command is local-only and installs the engine; it does not install
+application source as a separate backend distribution. In `frontend/`:
+
+```bash
+npm ci --ignore-scripts --no-audit --no-fund --cache .npm-cache
+```
+
+Do not run these registry commands without approval. The Python lock pins the
+reviewed Linux dependency closure, including tests/build tools, without artifact
+hashes. It is not a production or Windows provisioning guarantee. npm locks include
+integrity hashes. Package install hooks/audit/update notifications are disabled by
+repository-local npm configuration; no global configuration is changed. The chosen
+FastAPI closure includes the OpenTelemetry API dependency but no SDK/exporter is
+configured or invoked by this application. Runtime tests use no external service.
+`requirements.txt` remains an untouched research snapshot, separate from app pins.
+
+Windows provisioning must use a separate Windows virtual environment, a local
+`TEMP`/`TMP` directory under the repository and an approved resolver review for that
+platform. Do not copy Linux environments or assume the Linux pin list is sufficient.
+
+## Run and test
+
+Linux backend from root:
+
+```bash
+PYTHONPATH=src .venv/bin/python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+```
+
+Windows PowerShell backend from root:
+
+```powershell
+$env:PYTHONPATH = "src"
+.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+```
+
+In `frontend/`, `npm run dev` serves `http://127.0.0.1:5173` and proxies `/api` to
+port 8000. Both services bind loopback. `npm run build` makes static assets; it does
+not provide production API hosting. No wildcard CORS is needed for the local proxy.
+
+Python checks from root:
+
+```bash
+.venv/bin/python -m pytest
+.venv/bin/python -m pytest tests
+.venv/bin/python backend/tests/smoke_local.py
+TMPDIR="$PWD/.build-tmp" .venv/bin/python -m build --wheel --no-isolation
+```
+
+The first command includes backend ASGI tests. The second runs engine tests only;
+engine dependency isolation is tested in a separate Python process. Tests generate
+files only under `.pytest_tmp/`; pytest can clear that generated directory. Build
+outputs, npm/Python caches, lock-install scratch and analysis outputs are ignored.
+Do not place user data in scratch directories. Installed-wheel smoke checks must
+assert imports come from the wheel installation, not pytest's injected source path.
+
+The local HTTP smoke launches and stops only the repository backend/Vite processes,
+uses fixed loopback ports 8000/5173, writes logs under `.build-tmp/`, and refuses to
+reuse another server. It validates real HTTP/proxy wiring, not browser rendering.
+A restricted environment may require narrow local-socket approval for this command.
+
+Frontend checks from `frontend/`:
+
+```bash
+npm test
+npm run build
+npm run test:e2e -- --list
+```
+
+The Playwright spec launches local backend/Vite servers and exercises real REST,
+navigation and language persistence when a browser is available. Discovery alone
+runs no browser. Browser binaries/system dependencies were not installed by this
+task; request separate approval before downloading one into a repository-local
+browser directory. Do not use global browser caches or download system packages.
+Windows and manual accessibility checks remain outstanding. Report actual executed
+results, warnings, failures and blocked checks; never count a mock/discovery result
+as end-to-end execution or analysis accuracy.
+
+## Local Git delivery
+
+Inspect status, history, branches and staged diffs before changing state. Main holds
+stable tested code and the initial exclusion baseline; use `chore/project-foundation`
+for the current review, then short-lived feature/fix branches. Inspect an existing
+branch instead of overwriting it. The initial inspection found an unborn main and
+staged ignore rules; the baseline was committed before creating the foundation branch.
+
+Local Git is explicitly authorized. If the sandbox blocks `.git` writes, request
+narrow command approval for `git add`, `git commit` or `git switch`; never change
+permissions, create replacement metadata, amend, rewrite history, force push or
+merge into main automatically. Do not add/modify remotes or push.
+
+Stage explicitly reviewed file paths. Never use `git add .`. Before each commit:
+
+```bash
+git diff --cached --stat
+git diff --cached --check
+git diff --cached
+```
+
+Review candidate/staged contents for data, secrets, private paths and generated
+outputs. Keep research scripts and the unchanged research dependency snapshot out
+of foundation commits; the hour experiment contains pilot annotations despite no
+common credential/private-path markers. Use small English Conventional Commits
+for exclusions, requirements, architecture, engine, tests, backend, frontend and
+review/workflow documentation. Record actual hashes only after successful commits.
+The completion review documents commit subjects; final command output records hashes.
+
+## Review and next work
+
+Cite requirement IDs, explain resulting behavior and include real test evidence.
+Update README/changelog, requirements and ADRs with changes. Distinguish implemented
+validation from future timestamp/OCR/storage/auth requirements. Preserve uncertainty
+and provenance; never infer missing time or substitute a different noon image.
+
+The immediate next priority is `feat/source-inventory`, after human foundation
+review and explicit feature authorization. No job executor, OCR, video extraction,
+CV algorithm, database or deployment work is authorized by this scaffold task.
