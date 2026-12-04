@@ -1,0 +1,87 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+
+data/
+results/
+.env
+.env.*
+
+*.ifc
+*.mp4
+*.webm
+*.mov
+*.avi
+*.las
+*.laz
+*.e57
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# Frontend
+node_modules/
+.vite/
+.next/
+coverage/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Private company data
+/raw/
+/data/
+/datasets/
+/private/
+/frames/
+/manifests/
+/ground_truth/
+/results/
+/reports/
+/storage/
+
+# Video files
+*.mp4
+*.webm
+*.avi
+*.mov
+*.mkv
+
+# Construction project files
+*.ifc
+*.ifczip
+*.dwg
+*.dxf
+*.xer
+*.rvt
+*.xml
+
+# Local databases
+*.sqlite
+*.sqlite3
+*.db
+
+# Local configuration
+configs/profiles/*.local.toml
+
+# IDE and operating system
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
