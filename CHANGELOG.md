@@ -6,6 +6,9 @@ Changes follow Conventional Commits; Unreleased does not imply a deployed releas
 
 ### Sequential video ingestion
 
+- Review correction: separated the default decoder-time budget from synchronous
+  consumer time; overall elapsed deadlines are opt-in and phase durations are reported.
+
 - Independently reviewed source inventory and reran all merge gates; locally
   fast-forwarded main from `d27f11f` to `06fb305`, retaining the completed branch.
 - Added optional pinned PyAV decoding behind framework-independent frame/session

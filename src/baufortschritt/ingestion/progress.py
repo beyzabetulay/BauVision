@@ -43,6 +43,8 @@ class IngestionProgress:
     elapsed_seconds: float
     warning_count: int
     error_count: int
+    decoding_seconds: float = 0.0
+    consumer_seconds: float = 0.0
 
     def __post_init__(self) -> None:
         if not isinstance(self.state, ProcessingState):
@@ -58,6 +60,9 @@ class IngestionProgress:
             raise ValueError("Invalid elapsed time")
         if self.video_relative_seconds is not None and not isinstance(self.video_relative_seconds, Fraction):
             raise ValueError("Invalid video position")
+        for value in (self.decoding_seconds, self.consumer_seconds):
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
+                raise ValueError("Invalid phase duration")
 
 
 @dataclass(frozen=True)

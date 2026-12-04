@@ -1,8 +1,7 @@
 """FR-VID-002/003/004: streaming consumption with source integrity and accounting."""
 
 from collections.abc import Callable
-from contextlib import closing
-from fractions import Fraction
+from contextlib import closing, contextmanager, ExitStack
 import os
 import time
 
@@ -36,11 +35,21 @@ class VideoIngestor:
         warnings: set[VideoWarning] = set()
         info = error = None
         matched = False
+        decoding_seconds = consumer_seconds = 0.0
+
+        @contextmanager
+        def decoding_time():
+            nonlocal decoding_seconds
+            tick = time.monotonic()
+            try:
+                yield
+            finally:
+                decoding_seconds += time.monotonic() - tick
 
         def check() -> None:
             if token.is_cancelled():
                 raise InventoryError(ErrorCode.CANCELLED)
-            if time.monotonic() - started > self.limits.max_elapsed_seconds:
+            if (self.limits.max_elapsed_seconds is not None and time.monotonic() - started > self.limits.max_elapsed_seconds) or decoding_seconds > self.limits.max_decode_seconds:
                 raise InventoryError(ErrorCode.RESOURCE_LIMIT)
 
         def hash_cancelled() -> bool:
@@ -49,7 +58,8 @@ class VideoIngestor:
 
         def snapshot() -> IngestionProgress:
             return IngestionProgress(state, decoded, delivered, position, total,
-                                     time.monotonic() - started, warning_count, int(error is not None))
+                                     time.monotonic() - started, warning_count, int(error is not None),
+                                     decoding_seconds, consumer_seconds)
 
         def notify() -> None:
             if on_progress is not None:
@@ -77,7 +87,9 @@ class VideoIngestor:
             with os.fdopen(descriptor, "rb") as file:
                 if identity_from_stat(os.fstat(file.fileno())) != before.identity:
                     raise InventoryError(ErrorCode.SOURCE_CHANGED)
-                with self.decoder.open(file, registration.metadata.stream_index, self.limits) as session:
+                with ExitStack() as stack:
+                    with decoding_time():
+                        session = stack.enter_context(self.decoder.open(file, registration.metadata.stream_index, self.limits))
                     info = session.info
                     if session.stream_index != registration.metadata.stream_index:
                         raise InventoryError(ErrorCode.STREAM_MISMATCH)
@@ -93,7 +105,8 @@ class VideoIngestor:
                             if observe_identity(source) != before.identity:
                                 raise InventoryError(ErrorCode.SOURCE_CHANGED)
                             try:
-                                image = next(iterator)
+                                with decoding_time():
+                                    image = next(iterator)
                             except StopIteration:
                                 break
                             check()
@@ -115,10 +128,13 @@ class VideoIngestor:
                             if total is not None and decoded > total:
                                 raise InventoryError(ErrorCode.CORRUPT_MEDIA)
                             frame = DecodedFrame(FrameProvenance.from_registration(registration, decoded), image, position)
+                            consumer_started = time.monotonic()
                             try:
                                 consume(frame)
                             except Exception:
                                 raise InventoryError(ErrorCode.CONSUMER_FAILED) from None
+                            finally:
+                                consumer_seconds += time.monotonic() - consumer_started
                             delivered += 1
                             check()
                             if observe_identity(source) != before.identity or identity_from_stat(os.fstat(file.fileno())) != before.identity:

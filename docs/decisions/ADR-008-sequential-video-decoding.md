@@ -35,6 +35,9 @@ error. Native packages/browsers/system libraries are never installed automatical
 
 Native decoding remains in-process. Limits bound Python input reads, packets accepted
 for decoding, RGB payloads, synchronous buffering and cooperative elapsed-time checks;
+the 300-second default budgets decoder opening/iteration only. Expensive synchronous
+consumers have no implicit overall timeout; callers may explicitly set an overall
+deadline. Decoder/consumer/overall durations are reported separately.
 they do not impose a hard native RAM quota or interrupt a stuck C call. A future
 approved worker/process isolation boundary is required before untrusted production
 media. No job broker is introduced.

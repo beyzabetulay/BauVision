@@ -18,14 +18,18 @@ from baufortschritt.ingestion.streams import select_video_stream_index
 class DecodeLimits:
     max_frame_bytes: int = 96 * 1024 * 1024
     max_packet_bytes: int = 64 * 1024 * 1024
-    max_elapsed_seconds: float = 300.0
+    max_elapsed_seconds: float | None = None
+    max_decode_seconds: float = 300.0
 
     def __post_init__(self) -> None:
         for value in (self.max_frame_bytes, self.max_packet_bytes):
             if type(value) is not int or value < 1:
                 raise ValueError("Invalid decoding byte limit")
-        if isinstance(self.max_elapsed_seconds, bool) or not isinstance(self.max_elapsed_seconds, (int, float)) or not math.isfinite(self.max_elapsed_seconds) or self.max_elapsed_seconds <= 0:
-            raise ValueError("Invalid processing time limit")
+        for value in (self.max_elapsed_seconds, self.max_decode_seconds):
+            if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0):
+                raise ValueError("Invalid processing time limit")
+        if self.max_decode_seconds is None:
+            raise ValueError("A decoding time budget is required")
 
 
 class VideoSession(Protocol):

@@ -316,3 +316,27 @@ def test_diagnostic_manifest_startup_failure_closes_handle(tmp_path, monkeypatch
         with DiagnosticFrameExporter(tmp_path/'failed-startup',frozenset({1})): pass
     assert error.value.code == ErrorCode.EXPORT_FAILED
     assert manifest.closed
+
+
+def test_slow_consumer_has_no_implicit_overall_timeout(local_source, registration, monkeypatch):
+    now = [0.0]
+    monkeypatch.setattr(module.time, 'monotonic', lambda: now[0])
+    def consume(frame): now[0] += 400.0
+    result = VideoIngestor(Decoder()).run(local_source, registration, consume)
+    assert result.progress.state == ProcessingState.COMPLETED
+    assert result.progress.consumer_seconds == result.progress.elapsed_seconds == 1200.0
+    assert result.progress.decoding_seconds == 0
+
+
+def test_decode_budget_excludes_consumer_but_remains_enforced(local_source, registration, monkeypatch):
+    now = [0.0]
+    monkeypatch.setattr(module.time, 'monotonic', lambda: now[0])
+    class Slow(Decoder):
+        def frames(self):
+            for frame in super().frames():
+                now[0] += 200.0
+                yield frame
+    result = VideoIngestor(Slow()).run(local_source, registration, lambda f: None)
+    assert result.error_code == ErrorCode.RESOURCE_LIMIT
+    assert result.progress.decoding_seconds == 400.0
+    assert result.progress.consumer_seconds == 0

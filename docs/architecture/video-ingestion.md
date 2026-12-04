@@ -112,7 +112,11 @@ KeyboardInterrupt/SystemExit propagate after cleanup, never as successful result
 ## Limits, progress and terminal outcomes
 
 Default DecodeLimits: RGB payload 96 MiB/frame, compressed packet 64 MiB, elapsed
-300 seconds. One CPU decode thread, no GPU requirement. Limits validate positive
+300 seconds of cumulative decoder opening/frame iteration, excluding synchronous
+consumers and hashing. Overall elapsed timeout is disabled by default; callers can
+explicitly configure max_elapsed_seconds. Progress separates decoding_seconds and
+consumer_seconds from overall elapsed; cleanup, hashing and progress callbacks are
+included only in overall elapsed. One CPU decode thread, no GPU requirement. Limits validate positive
 finite values. Advertised geometry is checked before decoding and actual geometry
 before RGB conversion; packet size is checked before packet.decode. Python retains
 the current frame and native per-packet/reordering buffers, not the complete video.
