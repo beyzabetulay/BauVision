@@ -12,11 +12,27 @@ const de = {
     quality: 'Fehlende Aufnahmen und unklare Zeitstempel prüfen.',
     schedule: 'Geplante Termine und belegte Beobachtungen gegenüberstellen.',
     reports: 'Nachvollziehbare Berichte und freigegebene Exporte erstellen.',
-    settings: 'Sprache, Anwendung und zukünftige Zugriffsregeln konfigurieren.',
+    settings: 'Sprache und Darstellung für den Arbeitsplatz auswählen.',
   },
   common: { planned: 'Geplant', unavailable: 'Noch nicht verfügbar', plannedDetail: 'Diese Geschäftsfunktion ist geplant. In dieser Grundlage werden keine Daten verarbeitet oder Ergebnisse erzeugt.', loading: 'Beispielauswahl wird geladen …', error: 'Die lokale API ist nicht erreichbar oder hat ungültige Daten geliefert.', retry: 'Erneut versuchen', empty: 'Keine Beispielprojekte verfügbar.', chooseProject: 'Projekt auswählen', chooseCamera: 'Kamera auswählen', project: 'Ausgewähltes Bauprojekt', camera: 'Ausgewählte Kamera', noProject: 'Kein Projekt ausgewählt', noCamera: 'Keine Kamera ausgewählt', timezone: 'Kamerazeitzone', connected: 'Lokale API verbunden', offline: 'Lokale API nicht verfügbar', checking: 'Verbindung wird geprüft', synthetic: 'Synthetische Auswahl', noData: 'Keine Daten verfügbar', notEvaluated: 'Nicht ausgewertet', noJobs: 'Keine Verarbeitung implementiert', languageHint: 'Die Sprachauswahl wird auf diesem Gerät gespeichert.', storageHint: 'Die Sprachpräferenz konnte nicht gespeichert werden. Sie gilt für diese Sitzung.' },
   dashboard: { selection: 'Arbeitsbereich auswählen', selectionHint: 'Diese Auswahl demonstriert die Trennung von Projekten und Kameras.', images: 'Verfügbare Bilder', imagesHint: 'Es wurde noch kein Bilddatensatz angebunden.', coverage: 'Datensatzabdeckung', coverageHint: 'Ohne geprüfte Aufnahmen ist keine Abdeckung bekannt.', processing: 'Verarbeitungsstatus', processingHint: 'Aufträge werden in einem späteren Schritt ergänzt.', progress: 'Baufortschritt', progressHint: 'Ohne validierte Beobachtungen wird kein Fortschritt angegeben.', deviation: 'Terminabweichung', deviationHint: 'Es ist noch kein Terminplan verknüpft.', next: 'Nächster Entwicklungsschritt', nextTitle: 'Eine verlässliche Bilddatengrundlage', nextDetail: 'Geplant: Quelleninventar, nachvollziehbare Zeitstempel und ein wiederholbar erzeugter Bilddatensatz.', comparisonHint: 'Standardreferenz: 12:00. Fehlende Aufnahmen bleiben sichtbar; Alternativen werden ausdrücklich ausgewählt.' },
   demoLabels: { projectOne: 'Beispielprojekt A', projectTwo: 'Beispielprojekt B', cameraOne: 'Beispielkamera 1', cameraTwo: 'Beispielkamera 2' },
+  appearance: {
+    title: 'Darstellung', light: 'Hell', dark: 'Dunkel', system: 'System',
+    switchToDark: 'Dunkles Design aktivieren', switchToLight: 'Helles Design aktivieren',
+    hint: 'Die Darstellung wird auf diesem Gerät gespeichert. System folgt der Browser- oder Betriebssystemeinstellung.',
+    resolved: 'Aktuelles Design', storageHint: 'Die Darstellung konnte nicht gespeichert werden. Sie gilt für diese Sitzung.',
+  },
+  comparison: {
+    sideA: 'Aufnahme A', sideB: 'Aufnahme B', dateA: 'Datum A', dateB: 'Datum B',
+    hourA: 'Aufnahmestunde A', hourB: 'Aufnahmestunde B', selectedDate: 'Gewähltes Datum',
+    selectedHour: 'Gewählte Referenzstunde', noDate: 'Kein Datum ausgewählt',
+    placeholderA: 'Leerer Bildplatzhalter A', placeholderB: 'Leerer Bildplatzhalter B',
+    noImage: 'Kein Bild verfügbar', unavailable: 'Kein Datensatz verbunden. Es werden keine Bilder abgerufen.',
+    hoursHint: 'Wählbare Stunden sind Referenzzeiten. Die tatsächliche Verfügbarkeit ist unbestätigt.',
+    range: 'Ausgewählter Zeitraum', rangePrompt: 'Zwei Daten auswählen, um den gewählten Zeitraum anzuzeigen.',
+    calendarDays: 'Kalendertage', datasetRange: 'Verfügbarer Datensatzzeitraum: unbekannt – kein Datensatz verbunden.',
+  },
 };
 
 export default de;
