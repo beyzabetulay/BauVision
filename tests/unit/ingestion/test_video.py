@@ -340,3 +340,11 @@ def test_decode_budget_excludes_consumer_but_remains_enforced(local_source, regi
     assert result.error_code == ErrorCode.RESOURCE_LIMIT
     assert result.progress.decoding_seconds == 400.0
     assert result.progress.consumer_seconds == 0
+
+
+def test_typed_consumer_cancellation_cannot_be_reported_as_success(local_source,registration):
+    decoder=Decoder()
+    def consume(frame): raise InventoryError(ErrorCode.CANCELLED)
+    result=VideoIngestor(decoder).run(local_source,registration,consume)
+    assert result.progress.state==ProcessingState.CANCELLED
+    assert result.progress.delivered_frames==0 and decoder.closed and decoder.file.closed

@@ -4,6 +4,23 @@ Changes follow Conventional Commits; Unreleased does not imply a deployed releas
 
 ## Unreleased
 
+### Configurable timestamp recognition
+
+- Reviewed/corrected video-ingestion time budgets and fast-forwarded main from
+  `06fb305` to `0e314cb`. Recognition stays on its separate unmerged branch.
+- Added backward-compatible schema-2 camera OCR profiles, preserved schema-1 digests,
+  validated regions/recipes/limits and explicit hour-only cadence/precision support.
+- Added immutable RGB ROI/grayscale handling, configurable cubic/CLAHE/adaptive/
+  blackhat transforms and bounded local Tesseract stdin/TSV execution.
+- Added independent unverified date/hour/weekday candidates, raw attempts/conflicts,
+  engine/profile/frame provenance and streaming recognition metrics/cancellation.
+- Added local ground-truth evaluation with per-method exact/valid-wrong counts,
+  frame and explicitly labeled slot recovery, input errors and no truth-driven OCR.
+- Reused installed NumPy/OpenCV Headless without downloads/duplicate OpenCV packages.
+- Recorded synthetic native OCR evidence, including correlated valid-but-wrong PSM
+  agreement under dark contrast; synthetic tests do not establish production accuracy.
+- No timestamp verification, temporal correction, missing-time filling or dataset publication.
+
 ### Sequential video ingestion
 
 - Review correction: separated the default decoder-time budget from synchronous

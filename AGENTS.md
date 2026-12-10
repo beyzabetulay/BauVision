@@ -55,8 +55,8 @@ accuracy. Windows commands and remaining portability checks belong in the workfl
 
 Inspect branch, status, staged changes and history before modifying Git state.
 Use `main` for stable tested code. Retain `chore/project-foundation` and
-`feat/source-inventory` references; video ingestion is developed on
-`feat/video-ingestion` from updated main. Future branches/merges require explicit
+`feat/source-inventory` and `feat/video-ingestion` references; timestamp recognition
+is developed on `feat/timestamp-recognition` from updated main. Future branches/merges require explicit
 task authorization. Preserve initial commits.
 If the named branch exists, inspect it instead of creating a duplicate.
 Use Conventional Commits with English messages. Stage explicit reviewed paths;
@@ -91,9 +91,10 @@ ADRs consistent with actual implementation. Unconfirmed decisions are Proposed.
 Implementation plans and proposed acceptance targets are not proof of completion.
 
 Work in small reviewable steps and follow the current user's authorized milestones.
-A roadmap is not permission to start another feature. Sequential video ingestion
-may be developed when explicitly authorized; it does not authorize OCR, image
-processing, permanent datasets, database infrastructure or later timestamp work.
+A roadmap is not permission to start another feature. Configurable timestamp
+recognition may be developed when explicitly authorized; it does not authorize
+timestamp selection/verification, temporal correction, permanent datasets, database
+infrastructure or unrelated image-analysis work.
 Use only synthetic catalogs in the unauthenticated scaffold. Authentication and project authorization
 must precede real multi-user deployment. Do not infer metric excavation volumes or
 complete progress from one camera without independent supporting evidence.
@@ -121,4 +122,18 @@ sandbox or hard interruption of C calls. Check registered-source integrity befor
 after completed runs, preserve provisional/partial result semantics, and clean up on
 failure/cancellation. Diagnostic exports are opt-in, ordinal-based and exclusive;
 never commit generated media. Future application messages require DE/EN/TR and shared
-themes. Do not start timestamp recognition or merge video ingestion without approval.
+themes. Decoder and consumer time budgets are distinct; expensive synchronous OCR
+must not inherit a default overall decoder timeout. Overall deadlines are explicit.
+
+Recognition requires schema-2 camera profiles; schema 1 remains valid without OCR
+and retains its canonical profile hashes. Only whole-hour precision/cadence is currently
+supported. Date/hour/optional weekday evidence remains independent; never pad a single
+hour digit, infer date from PTS or insert missing minutes/seconds. Preserve raw TSV/text,
+normalization, every attempt/conflict, ROI/strategy/tool/profile/frame provenance and
+unverified candidate status. PSM agreement/confidence is not independent validation.
+Use the existing OpenCV Headless variant through the optional OCR extra, immutable
+small crops and bounded local Tesseract pipes. Do not add a duplicate OpenCV install.
+Ground truth is evaluation-only and must never reach candidate generation. Private
+validation is user-operated; do not request/access their files/labels/paths. Reports
+are sensitive local diagnostics, not tracked data or production accuracy. Do not merge
+recognition or start `feat/timestamp-validation` without explicit authorization.

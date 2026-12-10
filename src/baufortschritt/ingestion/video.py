@@ -131,6 +131,10 @@ class VideoIngestor:
                             consumer_started = time.monotonic()
                             try:
                                 consume(frame)
+                            except InventoryError as failure:
+                                if failure.code == ErrorCode.CANCELLED:
+                                    raise
+                                raise InventoryError(ErrorCode.CONSUMER_FAILED) from None
                             except Exception:
                                 raise InventoryError(ErrorCode.CONSUMER_FAILED) from None
                             finally:

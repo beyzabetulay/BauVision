@@ -39,3 +39,12 @@ Alternatives: hardcoded per-camera production scripts, unversioned permissive co
 global settings shared across projects (risk misconfiguration and silent fallbacks).
 Traceability: FR-PRJ-003/004/005; tests in `tests/unit/test_config.py` and
 `tests/integration/test_foundation.py` cover only the stated foundation scope.
+
+## Recognition implementation note
+
+Explicit schema 2 now adds ordered OCR settings and optional weekday regions while
+preserving schema-1 loading and canonical hashes. This evolves the accepted versioned
+configuration decision; it does not make pilot geometry a production default or
+replace timestamp evidence/validation policy. See [camera profiles](../architecture/camera-profiles.md)
+and proposed ADR-009. The preceding foundation-only implementation statements are
+historical scope, not claims that recognition remains unimplemented today.

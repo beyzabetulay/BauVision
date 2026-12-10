@@ -8,7 +8,8 @@ uses synthetic fixtures before separately approved company validation.
 | --- | --- | --- |
 | F: project foundation | Validated engine, local shell, DE/EN/TR, Light/Dark/System, comparison intent and documented boundaries | Closed by user-authorized local fast-forward to main `d27f11f`; browser/Windows/production-readiness gates remain open. |
 | D1: source inventory | FR-INV-001–003; partial FR-ING-001/002/008 | Closed after independent review and authorized local fast-forward to main `06fb305`; archive member ingestion remains planned. |
-| D1b: sequential video ingestion | FR-VID-001–005; partial FR-ING-001/003/008/011 | Implemented on unmerged `feat/video-ingestion`: sequential adapter, ordinals/rational PTS, provisional frame provenance, integrity, progress/cancellation and synthetic diagnostics. No capture-time inference or silent repeated-frame filtering. |
+| D1b: sequential video ingestion | FR-VID-001–005; partial FR-ING-001/003/008/011 | Closed after independent review/time-budget correction and authorized fast-forward to main `0e314cb`. |
+| D2a: configurable recognition | FR-OCR-001–005; partial FR-ING-004/009 | Implemented on unmerged `feat/timestamp-recognition`: independent date/hour/weekday evidence, local Tesseract and label-isolated diagnostics. No verified capture timestamp or production-accuracy claim. |
 | D2: timestamp evidence and review records | FR-ING-004/005/009/010, FR-DAT-003 | Date/hour candidate separation, semantic profile checks, DST/error fixtures, null unknowns and evidence-based review decisions; independent pilot validation plan approved before OCR promotion. |
 | D3: reusable master dataset | FR-ING-006/007/011, FR-PRJ-005, FR-DAT-001–009 | Immutable publication, duplicate/collision handling, explicit gaps, manifests, daily/weekly references, repeat-run equivalence, cancellation/disk-full/concurrency integrity tests. This completes the first product milestone. |
 | A: secure employee application | FR-PRJ-001/002, FR-APP-001/005/006, FE-NAV, FE-THM, NFR-AUTH/ISO/I18N | FastAPI/React/PostgreSQL foundation, mandatory German/English/Turkish resources and reusable Light/Dark/System preferences, authorized project/camera/import/archive/review/report flows. Authentication and project policy tested before real multi-user access. |
@@ -19,13 +20,12 @@ uses synthetic fixtures before separately approved company validation.
 
 ## Recommended next branch
 
-After human review and a separately authorized merge of video ingestion:
-`feat/timestamp-recognition`. Consume provisional frames with versioned profile ROIs,
-record independent date/hour candidates, raw OCR evidence, tool/configuration versions
-and explicit unknowns. Keep recognition separate from validation/promotion; do not
-invent dates from PTS or neighboring images. Do not generate a permanent dataset or
-claim production OCR accuracy. No timestamp branch has been started. Tool/language
-data provisioning and independent validation need separate authorization.
+After human review and separately authorized recognition merge:
+`feat/timestamp-validation`. Consume immutable candidates, define evidence/ambiguity,
+cross-field/timezone/DST/sequence and manual-review policies, and test valid-looking
+wrong OCR, missing fields and conflicts. Never infer/fill camera timestamps or silently
+correct sequence evidence. Independent company labeling/acceptance policy remains
+required. No validation branch, permanent dataset or automatic promotion is started.
 
 ## Decisions requiring owners
 

@@ -103,7 +103,11 @@ class CameraProfileReference:
     def from_profile(cls, profile: CameraProfile) -> "CameraProfileReference":
         if not isinstance(profile, CameraProfile):
             raise ValueError("Validated camera profile required")
-        encoded = json.dumps(asdict(profile), sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
+        values = asdict(profile)
+        if profile.schema_version == 1:
+            values.pop("recognition")
+            values.pop("weekday_region")
+        encoded = json.dumps(values, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
         return cls(ProjectId(profile.project_id), CameraId(profile.camera_id), profile.schema_version, hashlib.sha256(encoded).hexdigest())
 
 
