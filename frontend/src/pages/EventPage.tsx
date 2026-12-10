@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { EventApiError, fetchRun, fetchRuns, imagePath, recordReview } from '../api/events';
 import { addDays, DailyGantt } from '../components/DailyGantt';
 import { useLocale } from '../locales';
+import { isCalendarDate } from '../locales/format';
 import type { ConstructionEvent, EventRun, EventSelection, ObservationTime, RunSummary } from '../types/events';
 
 export function EventPage({ projectId, cameraId, timeline, selection, onSelection }: {
@@ -56,7 +57,7 @@ export function EventPage({ projectId, cameraId, timeline, selection, onSelectio
   const dateValues = [...run.daily.map(d => d.day), ...run.events.flatMap(event => [event.confirmed_day, event.interval_start, event.interval_end, event.activity_start, event.activity_end].filter((v): v is string => !!v))].sort();
   const start = selection.start || dateValues[0] || '';
   const end = selection.end || dateValues[dateValues.length - 1] || '';
-  const invalidRange = !!start && !!end && start > end;
+  const invalidRange = (!!start && !isCalendarDate(start)) || (!!end && !isCalendarDate(end)) || (!!start && !!end && start > end);
   const inRange = (event: ConstructionEvent) => {
     const left = event.confirmed_day || event.activity_start || event.interval_start;
     const right = event.confirmed_day || event.activity_end || event.interval_end;

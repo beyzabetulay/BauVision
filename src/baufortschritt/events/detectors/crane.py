@@ -76,6 +76,10 @@ class CraneDetector:
     def configuration_sha256(self):
         return self.config.sha256
 
+    @property
+    def parameters(self):
+        return asdict(self.config)
+
     def measure(self, rgb):
         import cv2
         import numpy as np

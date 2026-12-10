@@ -6,7 +6,8 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import App from '../src/App';
-import { isoWeek, timelineMark } from '../src/components/DailyGantt';
+import { addDays, DailyGantt, isoWeek, timelineMark } from '../src/components/DailyGantt';
+import { LocaleProvider } from '../src/locales';
 import type { ConstructionEvent, EventRun } from '../src/types/events';
 import { demoCatalog } from './fixtures';
 
@@ -170,4 +171,10 @@ it('milestone and activity contracts require explicit supplied bounds', () => {
 
 it.each([['2021-01-01', 2020, 53], ['2021-01-04', 2021, 1]] as const)('uses calendar week-year boundaries for %s', (day, year, week) => {
   expect(isoWeek(day)).toEqual({ year, week });
+});
+
+it('keeps valid calendar-edge navigation bounded without crashing the daily chart', () => {
+  expect(addDays('0001-01-01', -1)).toBe('0001-01-01');
+  render(<LocaleProvider><DailyGantt events={[]} daily={[]} start="9999-12-31" end="9999-12-31" scale="day" selected="" onSelect={() => {}} onNavigate={() => {}} /></LocaleProvider>);
+  expect(screen.getByRole('columnheader', { name: '31. Dezember 9999' })).toBeVisible();
 });

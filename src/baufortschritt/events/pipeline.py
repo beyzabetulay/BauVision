@@ -141,7 +141,9 @@ def analyze_archive(*, archive_root: Path, frame_index: Path | None, date_index:
                 progress_callback = None
                 token.cancel()
                 state = 'partial'
-    events = infer_events(observations, temporal_policy)
+    if len(detector.event_types) != 1:
+        raise EventError('appearance_rule_requires_one_supported_event_type')
+    events = infer_events(observations, temporal_policy, event_type=detector.event_types[0])
     daily, unresolved = aggregate_days(observations, events, expected_start=expected_start, expected_end=expected_end)
     metrics['skip_reasons'] = dict(Counter(o.reasons[0] for o in observations if not o.processed))
     metrics['duration_seconds'] = time.monotonic()-started
@@ -150,7 +152,7 @@ def analyze_archive(*, archive_root: Path, frame_index: Path | None, date_index:
     run = dict(schema_version=1, run_id=run_id, project_id=project_id, camera_id=camera_id, source_id=source_id,
                archive_id=archive_id, timezone=timezone, synthetic=synthetic, state=state, engine_version=__version__,
                failure='progress_callback_failed' if callback_failed else None,
-               detector=dict(cache_context, parameters=asdict(detector.config)), temporal_policy=asdict(temporal_policy),
+               detector=dict(cache_context, parameters=detector.parameters), temporal_policy=asdict(temporal_policy),
                archive_index_sha256=index_sha, reviewed_dates_sha256=dates_sha, mode=mode,
                requested_start=start, requested_end=end, expected_start=expected_start, expected_end=expected_end,
                metrics=metrics, observations=[o.record() for o in observations], daily=daily, events=events,

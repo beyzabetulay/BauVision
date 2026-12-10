@@ -208,6 +208,23 @@ def test_progress_failure_preserves_partial_accounting(demo):
     assert 'callback detail' not in str(run)
 
 
+def test_pipeline_uses_public_detector_contract_without_private_config_attribute(demo):
+    root, _ = demo
+    real = CraneDetector(CraneConfig())
+    class PublicAdapter:
+        identifier = real.identifier
+        version = real.version
+        observation_types = real.observation_types
+        event_types = real.event_types
+        configuration_sha256 = real.configuration_sha256
+        parameters = real.parameters
+        def analyze(self, rgb, *, visibility_reviewed=False):
+            return real.analyze(rgb, visibility_reviewed=visibility_reviewed)
+    run = rerun(root, detector=PublicAdapter())
+    assert run['detector']['parameters'] == real.parameters
+    assert run['events'][0]['event_type'] == real.event_types[0]
+
+
 def test_unexpected_detector_failure_is_partial_and_sanitized(demo, monkeypatch):
     root, _ = demo
     detector = CraneDetector(replace(CraneConfig(), absent_ratio=.001))

@@ -1,9 +1,12 @@
 import { useLocale } from '../locales';
+import { isCalendarDate } from '../locales/format';
 import type { ConstructionEvent, DailySummary } from '../types/events';
 
 export function addDays(day: string, count: number) {
   const value = new Date(`${day}T00:00:00Z`);
   value.setUTCDate(value.getUTCDate() + count);
+  if (value.getUTCFullYear() < 1) return '0001-01-01';
+  if (value.getUTCFullYear() > 9999) return '9999-12-31';
   return value.toISOString().slice(0, 10);
 }
 
@@ -28,12 +31,17 @@ export function DailyGantt({ events, daily, start, end, scale, selected, onSelec
 }) {
   const { t, format } = useLocale();
   const e = t.events;
-  if (!start || !end || start > end) return <p role="status">{e.noRange}</p>;
+  if (!isCalendarDate(start) || !isCalendarDate(end) || start > end) return <p role="status">{e.noRange}</p>;
   const step = scale === 'week' ? 7 : 1;
   const windowStart = scale === 'week' ? addDays(start, -((new Date(`${start}T00:00:00Z`).getUTCDay() + 6) % 7)) : start;
   const days: string[] = [];
   let day = windowStart;
-  while (day <= end && days.length < (scale === 'week' ? 12 : 42)) { days.push(day); day = addDays(day, step); }
+  while (day <= end && days.length < (scale === 'week' ? 12 : 42)) {
+    days.push(day);
+    const next = addDays(day, step);
+    if (next <= day) break;
+    day = next;
+  }
   const visibleEnd = addDays(days[days.length - 1], step - 1);
   const dateIndex = (value: string) => Math.floor((Date.parse(`${value}T00:00:00Z`) - Date.parse(`${windowStart}T00:00:00Z`)) / 86400000 / step);
   const types = e.types as Record<string, string>;

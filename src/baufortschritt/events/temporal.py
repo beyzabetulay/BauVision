@@ -2,7 +2,7 @@
 
 from dataclasses import asdict, dataclass
 
-from baufortschritt.events.models import ConstructionEvent, EventError, ObservationState, digest
+from baufortschritt.events.models import EVENT_TYPES, ConstructionEvent, EventError, ObservationState, digest
 
 
 @dataclass(frozen=True)
@@ -36,7 +36,9 @@ def observation_order(observation):
             observation.source_order if observation.source_order is not None else -1, observation.observation_id)
 
 
-def infer_events(observations, policy=TemporalPolicy()):
+def infer_events(observations, policy=TemporalPolicy(), *, event_type='CRANE_MAST_FIRST_VISIBLE'):
+    if event_type not in EVENT_TYPES:
+        raise EventError('unsupported_appearance_event_type')
     if not observations:
         return []
     scopes = {(o.image.project_id, o.image.camera_id, o.detector_id, o.detector_version, o.configuration_sha256) for o in observations}
@@ -120,8 +122,8 @@ def infer_events(observations, policy=TemporalPolicy()):
         reasons.append('event_evidence_truncated_see_run_observations')
     evidence = ([last_absent] if last_absent else []) + positive[:policy.max_evidence]
     project, camera, detector, version, config = next(iter(scopes))
-    event_id = 'event-'+digest([project, camera, detector, version, config, first.observation_id, asdict(policy)])[:40]
-    event = ConstructionEvent(event_id, project, camera, 'CRANE_MAST_FIRST_VISIBLE', 'automatic', detector, version, config,
+    event_id = 'event-'+digest([project, camera, detector, version, config, first.observation_id, asdict(policy), event_type])[:40]
+    event = ConstructionEvent(event_id, project, camera, event_type, 'automatic', detector, version, config,
         last_absent.time.day if last_absent else None, first.time.day, first.time.record(),
         last_absent.time.record() if last_absent else None, tuple(o.observation_id for o in positive[:policy.max_evidence]),
         tuple(dict.fromkeys(o.image.image_id for o in evidence)), tuple(o.observation_id for o in unknown[:policy.max_evidence]),
