@@ -13,7 +13,13 @@ from baufortschritt.events.models import EventError, calendar_day
 
 def local_request(request: Request):
     try:
-        if request.client is None or not ip_address(request.client.host).is_loopback:
+        if request.client is None:
+            raise ValueError()
+        peer = ip_address(request.client.host)
+        # Compose alone opts into one exact internal proxy peer. Never trust
+        # client-supplied forwarding headers or an entire private network.
+        trusted = request.app.state.settings.trusted_proxy_ip
+        if not peer.is_loopback and str(peer) != trusted:
             raise ValueError()
         origin = request.headers.get('origin')
         if origin and urlparse(origin).hostname not in {'localhost', '127.0.0.1', '::1'}:

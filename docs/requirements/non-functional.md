@@ -4,6 +4,15 @@ All criteria are proposed verification/release gates unless explicitly described
 as implemented. Security controls must exist before real deployment. This document
 does not certify security, accessibility, performance or regulatory compliance.
 
+Local Compose provides partial NFR-DEP-001/SEC-001/REP-001/EXT-002/OPS-001 evidence:
+digest-pinned CPU images, reviewed runtime pins, real local HTTP/evidence checks,
+internal backend, loopback-only frontend, explicit build contexts, health/resource/log
+limits and persistent review/cache reuse. `backend/tests/test_container.py`,
+`backend/tests/smoke_docker.py` and `backend/tests/audit_docker_contexts.py` cover these
+boundaries. Debian security packages are resolved at build time; a container is not
+an approved company host, immutable package mirror, backup policy or authentication.
+See the [Docker guide](../user-guide/docker.md).
+
 | ID | Requirement | Measurable acceptance criteria |
 | --- | --- | --- |
 | NFR-SEC-001 | Confidentiality | Development/tests use only synthetic fixtures. A reviewed candidate-file inventory and staged diff contain zero secrets, company inputs or generated analysis outputs. Logs and errors omit OCR payloads, private paths and sensitive identifiers by default. |

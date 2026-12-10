@@ -1,0 +1,13 @@
+# Synthetic example; paths refer to explicit runtime bind mounts, never build inputs.
+schema_version = 1
+acknowledge_local_private_data = true
+synthetic = true
+results_root = "/results"
+
+[[archives]]
+archive_id = "synthetic-archive"
+source_id = "synthetic-source"
+project_id = "synthetic-project-a"
+camera_id = "synthetic-camera-a-1"
+timezone = "Europe/Berlin"
+root = "/inputs/archive"

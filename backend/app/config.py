@@ -4,6 +4,7 @@ from dataclasses import dataclass
 import os
 from pathlib import Path
 import tomllib
+from ipaddress import ip_address, ip_network
 
 from baufortschritt.core.identifiers import validate_identifier
 from baufortschritt.events.models import EventError
@@ -15,16 +16,25 @@ from baufortschritt.core.config import _validate_timezone
 class ApplicationSettings:
     environment: str = "development"
     local_config: Path | None = None
+    trusted_proxy_ip: str | None = None
 
     def __post_init__(self) -> None:
         if self.environment not in {"development", "test"}:
             raise ValueError("Only development and test modes are supported by this scaffold")
+        if self.trusted_proxy_ip is not None:
+            address = ip_address(self.trusted_proxy_ip)
+            networks = ('10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16')
+            if address.version != 4 or not any(address in ip_network(net) for net in networks):
+                raise ValueError('The local proxy must be one explicit private IPv4 address')
+            if str(address) != self.trusted_proxy_ip:
+                raise ValueError('The local proxy address must be canonical')
 
     @classmethod
     def from_environment(cls) -> "ApplicationSettings":
         value = os.environ.get('BAUFORTSCHRITT_LOCAL_CONFIG')
         return cls(environment=os.environ.get("BAUFORTSCHRITT_ENV", "development"),
-                   local_config=Path(value) if value else None)
+                   local_config=Path(value) if value else None,
+                   trusted_proxy_ip=os.environ.get('BAUFORTSCHRITT_TRUSTED_PROXY_IP') or None)
 
 
 @dataclass(frozen=True)
