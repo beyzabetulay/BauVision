@@ -38,6 +38,7 @@ test-results/
 .agents/
 configs/profiles/**/*.local.toml
 configs/events/**/*.local.toml
+compose.*.local.yaml
 
 # Company inputs and generated datasets, reports and analysis artifacts
 data/
