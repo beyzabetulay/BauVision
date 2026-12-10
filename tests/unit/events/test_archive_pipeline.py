@@ -221,7 +221,7 @@ def test_pipeline_uses_public_detector_contract_without_private_config_attribute
         def analyze(self, rgb, *, visibility_reviewed=False):
             return real.analyze(rgb, visibility_reviewed=visibility_reviewed)
     run = rerun(root, detector=PublicAdapter())
-    assert run['detector']['parameters'] == real.parameters
+    assert digest(run['detector']['parameters']) == digest(real.parameters)
     assert run['events'][0]['event_type'] == real.event_types[0]
 
 
