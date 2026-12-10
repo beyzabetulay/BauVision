@@ -143,7 +143,7 @@ class ResultStore:
             if edit.name != f'revision-{revision:08d}.json':
                 raise EventError('revision_history_gap')
             action = read_document(child(directory, edit.name))
-            if action.get('revision') != revision or action.get('previous_sha256') != digest(run):
+            if not isinstance(action, dict) or action.get('revision') != revision or action.get('previous_sha256') != digest(run):
                 raise EventError('revision_history_mismatch')
             self._apply(run, action)
         run['revision'] = revision
@@ -198,6 +198,23 @@ class ResultStore:
 
     @staticmethod
     def _apply(run, record):
+        if not isinstance(record, dict) or record.get('action') not in {'manual', 'verify', 'correct', 'reject'}:
+            raise EventError('malformed_review_revision')
+        try:
+            validate_identifier(record['reviewer'])
+            if not isinstance(record['reason'], str) or not record['reason'].strip() or len(record['reason']) > 1024:
+                raise ValueError()
+            stamp = datetime.fromisoformat(record['reviewed_at_utc'])
+            if stamp.utcoffset() != timezone.utc.utcoffset(None):
+                raise ValueError()
+            calendar_day(record['confirmed_day'])
+            if record['action'] == 'manual':
+                if not isinstance(record['event'], dict):
+                    raise ValueError()
+            else:
+                validate_identifier(record['event_id'])
+        except (ValueError, KeyError, TypeError):
+            raise EventError('malformed_review_revision') from None
         if record['action'] == 'manual':
             run['events'].append(record['event'])
         else:

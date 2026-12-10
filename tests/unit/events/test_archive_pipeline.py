@@ -1,8 +1,6 @@
 """FR-EVT-003/006/008: archive safety, actual persistence, reuse and audit failures."""
 
-import csv
 from dataclasses import replace
-from pathlib import Path
 import pytest
 
 from baufortschritt.events.archive import image_bytes, read_archive, relative_name
@@ -193,3 +191,13 @@ def test_unexpected_detector_failure_is_partial_and_sanitized(demo, monkeypatch)
     assert run['state'] == 'partial' and run['metrics']['images_processed'] == 0
     assert run['metrics']['skip_reasons'] == {'detector_or_cache_failure': 7}
     assert 'sensitive internal' not in str(run)
+
+
+def test_malformed_review_revision_is_classified(demo):
+    root, run = demo
+    store = ResultStore(root/'results')
+    prior = read_document(root/'results/runs/synthetic-demo/run.json')
+    bad = dict(revision=1, previous_sha256=digest(prior), action='unsupported')
+    write_new(root/'results/runs/synthetic-demo/revision-00000001.json', bad)
+    with pytest.raises(EventError, match='malformed_review_revision'):
+        store.load(run['run_id'])
