@@ -83,7 +83,7 @@ class TimestampValidator:
             raise ValueError('Recognition evidence required')
         if sum(len(f.attempts) for f in evidence.fields) > self.profile.recognition.limits.max_attempts:
             return self._decision(evidence, (), (), DecisionStatus.REVIEW_REQUIRED, [Reason.CANDIDATE_LIMIT])
-        checks = [check('profile_binding', evidence.profile == self.reference, Reason.PROFILE_MISMATCH),
+        checks = [check('profile_binding', evidence.profile == self.reference and (self.source.profile is None or self.source.profile == self.reference), Reason.PROFILE_MISMATCH),
                   check('source_binding', self.source.matches(evidence.provenance) and
                         (self.source.frame.project_id,self.source.frame.camera_id) == (self.profile.project_id,self.profile.camera_id), Reason.SOURCE_MISMATCH),
                   check('recognition_recipe', self._recipe_matches(evidence), Reason.EVIDENCE_MISMATCH),

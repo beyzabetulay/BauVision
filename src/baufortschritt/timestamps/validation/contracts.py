@@ -124,14 +124,17 @@ class CandidateAssessment:
 class ExpectedSource:
     """Caller-authorized registration binding, never inferred from OCR text."""
     frame: FrameProvenance
+    profile: CameraProfileReference | None = None
 
     def __post_init__(self):
         if not isinstance(self.frame, FrameProvenance):
             raise ValueError('Validated source binding required')
+        if self.profile is not None and (not isinstance(self.profile,CameraProfileReference) or (self.frame.project_id,self.frame.camera_id) != (self.profile.project_id,self.profile.camera_id)):
+            raise ValueError('Invalid registered source profile binding')
 
     @classmethod
     def from_registration(cls, source: SourceRegistration):
-        return cls(FrameProvenance.from_registration(source, 1))
+        return cls(FrameProvenance.from_registration(source, 1),source.profile)
 
     def matches(self, frame: FrameProvenance) -> bool:
         return (frame.source_id, frame.content, frame.project_id, frame.camera_id, frame.stream_index) == (

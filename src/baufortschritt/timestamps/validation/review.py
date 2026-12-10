@@ -62,7 +62,7 @@ class HumanAction:
 
 def apply_review(decision, action: HumanAction, validator):
     """Append a revision; original OCR and previous decisions remain immutable."""
-    if validator.policy.sha256 != decision.policy_sha256 or validator.reference != decision.profile or not validator.source.matches(decision.frame):
+    if (validator.source.profile is not None and validator.source.profile != decision.profile) or validator.policy.sha256 != decision.policy_sha256 or validator.reference != decision.profile or not validator.source.matches(decision.frame):
         raise ValueError('Review context does not match the original decision')
     # Rejecting identity/recipe failures cannot be used to approve the wrong source.
     if any(c.reason in {Reason.SOURCE_MISMATCH,Reason.PROFILE_MISMATCH,Reason.EVIDENCE_MISMATCH} for c in decision.checks):

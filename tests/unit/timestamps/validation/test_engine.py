@@ -161,3 +161,12 @@ def test_confidence_and_pts_cannot_promote_or_change_a_decision(validation_fixtu
     assert decisions[0].status==decisions[1].status==S.REVIEW_REQUIRED
     assert decisions[0].assessments==decisions[1].assessments
     assert decisions[0].selected is None and decisions[0].proposed.hour==12
+
+
+def test_registration_profile_binding_is_not_replaced_by_recognition_profile(validation_fixture):
+    profile,frame,_,evidence,_=validation_fixture
+    from baufortschritt.ingestion.models import CameraProfileReference
+    wrong_reference=replace(CameraProfileReference.from_profile(profile),sha256='b'*64)
+    validator=TimestampValidator(profile,ValidationPolicy(),ExpectedSource(frame.provenance,wrong_reference))
+    result=validator.validate(evidence())
+    assert result.status==S.REJECTED and R.PROFILE_MISMATCH in result.reasons
