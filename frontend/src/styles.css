@@ -92,3 +92,41 @@ hr { border: 0; border-top: 1px solid var(--color-border); margin: 25px 0; }
 .comparison-range p + p { margin-top: 8px; }
 @media (max-width: 1050px) { .topbar { flex-wrap: wrap; } .comparison-controls { grid-template-columns: 1fr; } }
 @media (max-width: 720px) { .comparison-grid { grid-template-columns: 1fr; gap: 0; } .header-controls { justify-content: flex-start; } }
+/* Construction diary and daily timeline share the application's semantic tokens. */
+.event-workspace { display: grid; gap: 1.25rem; }
+.event-controls, .event-panel { padding: 1.5rem; min-width: 0; }
+.event-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-block: 1rem; }
+.event-toolbar label, .event-form label { display: grid; gap: .4rem; color: var(--color-text-secondary); }
+.event-toolbar input, .event-toolbar select, .event-form input, .event-form select, .event-form textarea { padding: .65rem; border: 1px solid var(--color-input-border); border-radius: .4rem; background: var(--color-input-background); color: var(--color-input-text); min-height: 44px; }
+.event-list { list-style: none; padding: 0; display: grid; gap: .75rem; }
+.event-card { display: grid; width: 100%; gap: .5rem; text-align: left; padding: 1rem; border: 1px solid var(--color-border-strong); background: var(--color-surface-muted); color: var(--color-text-primary); }
+.event-card:hover { background: var(--color-hover); }
+.event-date { font-size: 1.15rem; color: var(--color-text-primary); }
+.selected-event { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.event-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .65rem 1rem; }
+.event-facts dt { color: var(--color-text-secondary); }
+.event-facts dd { margin: .25rem 0 1rem; overflow-wrap: anywhere; }
+.event-evidence img { display: block; max-width: 100%; max-height: 520px; object-fit: contain; border: 1px solid var(--color-border); background: var(--color-surface-muted); }
+.event-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-block: 1rem; }
+.event-form h2, .event-form h3, .event-form p { grid-column: 1 / -1; margin: 0; }
+.event-form button { align-self: end; min-height: 44px; }
+.event-panel details { padding-block: .75rem; border-bottom: 1px solid var(--color-border); }
+.event-panel summary { cursor: pointer; color: var(--color-text-secondary); }
+.event-panel pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8rem; }
+.gantt-scroll { overflow: auto; max-width: 100%; }
+.gantt-grid { display: grid; min-width: 100%; }
+.gantt-row { display: contents; }
+.gantt-row > [role='columnheader'], .gantt-row > [role='rowheader'], .gantt-row > [role='cell'] { padding: .75rem .4rem; border-bottom: 1px solid var(--color-border); border-right: 1px solid var(--color-visualization-grid); color: var(--color-text-primary); background: var(--color-surface); }
+.gantt-row > [role='columnheader'] { font-size: .75rem; background: var(--color-table-header); }
+.gantt-row > button[role='rowheader'] { text-align: left; white-space: normal; }
+.gantt-availability { font-size: .7rem; overflow-wrap: anywhere; }
+.gantt-track { position: relative; min-height: 66px; padding: 0 !important; background: repeating-linear-gradient(90deg, var(--color-surface-muted) 0%, var(--color-surface-muted) 98%, var(--color-visualization-grid) 100%) !important; }
+.gantt-mark { position: absolute; top: .65rem; min-height: 44px; min-width: 16px; padding: .3rem; overflow: hidden; color: var(--color-text-primary); border: 2px solid var(--color-visualization-primary); background: var(--color-selected-background); font-size: .7rem; }
+.gantt-mark.interval { border-style: dashed; background: repeating-linear-gradient(135deg, var(--color-selected-background) 0 5px, var(--color-surface) 5px 10px); }
+.gantt-mark.milestone, .gantt-mark.open { background: var(--color-surface); color: var(--color-visualization-primary); font-size: 1.2rem; }
+.gantt-mark.activity { border-color: var(--color-visualization-secondary); }
+.gantt-mark.rejected { text-decoration: line-through; border-color: var(--color-status-neutral); }
+.gantt-unresolved { display: block; margin: 1rem; color: var(--color-text-secondary); }
+.event-table { border-collapse: collapse; width: 100%; }
+.event-table th, .event-table td { text-align: left; padding: .75rem; border-bottom: 1px solid var(--color-border); }
+.event-table thead { background: var(--color-table-header); }

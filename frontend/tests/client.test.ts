@@ -3,6 +3,12 @@ import { fetchDemoCatalog } from '../src/api/client';
 import { demoCatalog } from './fixtures';
 
 describe('REST boundary', () => {
+  it('keeps camera identifiers scoped by project', async () => {
+    const catalog = structuredClone(demoCatalog);
+    catalog.projects[1].cameras[0].id = catalog.projects[0].cameras[0].id;
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(catalog)));
+    expect((await fetchDemoCatalog(new AbortController().signal)).projects).toHaveLength(2);
+  });
   it.each([
     {}, { mode: 'real', projects: [] }, { mode: 'synthetic-demo', projects: [{}] },
     { ...demoCatalog, projects: [demoCatalog.projects[0], demoCatalog.projects[0]] },

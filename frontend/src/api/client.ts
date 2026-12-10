@@ -19,13 +19,13 @@ export async function fetchDemoCatalog(signal: AbortSignal): Promise<DemoCatalog
   const response = await fetch('/api/v1/demo/catalog', { signal, headers: { Accept: 'application/json' } });
   if (!response.ok) throw new Error('Demo catalog request failed');
   const value: unknown = await response.json();
-  if (!isRecord(value) || value.mode !== 'synthetic-demo' || !Array.isArray(value.projects)
+  if (!isRecord(value) || (value.mode !== 'synthetic-demo' && value.mode !== 'local-operator') || !Array.isArray(value.projects)
       || !value.projects.every(isProject)) throw new Error('Invalid demo catalog');
   const projects = value.projects as DemoProject[];
   const projectIds = projects.map(project => project.id);
-  const cameraIds = projects.flatMap(project => project.cameras.map(camera => camera.id));
-  if (new Set(projectIds).size !== projectIds.length || new Set(cameraIds).size !== cameraIds.length) {
+  if (new Set(projectIds).size !== projectIds.length || projects.some(project =>
+    new Set(project.cameras.map(camera => camera.id)).size !== project.cameras.length)) {
     throw new Error('Duplicate demo identifiers');
   }
-  return { mode: 'synthetic-demo', projects };
+  return { mode: value.mode, projects };
 }

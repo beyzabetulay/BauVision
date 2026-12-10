@@ -5,7 +5,7 @@ import { useTheme } from '../theme';
 import { useLocale } from '../locales';
 import { routeIds, type RouteId } from '../types/application';
 
-export function AppShell({ route, connection, children }: { route: RouteId | null; connection: 'loading' | 'error' | 'ready'; children: ReactNode }) {
+export function AppShell({ route, connection, localOperator = false, children }: { route: RouteId | null; connection: 'loading' | 'error' | 'ready'; localOperator?: boolean; children: ReactNode }) {
   const { t, format, storageFailed } = useLocale();
   const { storageFailed: themeStorageFailed } = useTheme();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -18,13 +18,13 @@ export function AppShell({ route, connection, children }: { route: RouteId | nul
       <div className="brand"><span className="brand-symbol" aria-hidden="true">B</span><div><strong>{t.app.name}</strong><span>{t.app.subtitle}</span></div></div>
       <span className="nav-caption">{t.app.workspace}</span>
       <nav aria-label={t.app.navigation}>{routeIds.map((id, index) => <a key={id} href={`#/${id}`} aria-current={route === id ? 'page' : undefined}><span className="nav-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{t.nav[id]}</a>)}</nav>
-      <div className="sidebar-footer"><span className="tag">{t.app.demo}</span><p>{t.app.security}</p></div>
+      <div className="sidebar-footer"><span className="tag">{localOperator ? t.events.private : t.app.demo}</span><p>{t.app.security}</p></div>
     </aside>
     <div className="workspace">
       <header className="topbar"><div><span className="eyebrow">{t.app.today}</span><p>{format.formatDateTime(new Date(), { dateStyle: 'long' })}</p></div><div className="header-controls"><LanguageControl id="header-language" /><ThemeToggle /></div></header>
       <main id="main-content" tabIndex={-1}>
         <div className="page-heading"><div><span className="eyebrow">{t.app.workspace}</span><h1 ref={heading} tabIndex={-1}>{title}</h1>{route && <p className="muted">{t.descriptions[route]}</p>}</div><span className={`connection ${connection}`} role="status">{connection === 'ready' ? t.common.connected : connection === 'error' ? t.common.offline : t.common.checking}</span></div>
-        <div className="demo-notice"><strong>{t.app.demo}</strong><span>{t.app.demoNotice}</span></div>
+        <div className="demo-notice"><strong>{localOperator ? t.events.private : t.app.demo}</strong><span>{localOperator ? t.events.localNotice : t.app.demoNotice}</span></div>
         {storageFailed && <p role="status">{t.common.storageHint}</p>}
         {themeStorageFailed && <p role="status">{t.appearance.storageHint}</p>}
         {children}
