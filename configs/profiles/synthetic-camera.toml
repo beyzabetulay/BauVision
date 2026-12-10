@@ -1,0 +1,21 @@
+# Synthetic schema example; coordinates are illustrative, not calibrated.
+# Numeric date/hour formats and IANA zone are validated; actual OCR evidence is not.
+schema_version = 1
+project_id = "synthetic-project"
+camera_id = "synthetic-camera"
+timezone = "Europe/Berlin"
+capture_interval_minutes = 60
+daily_reference_hour = 12
+timestamp_formats = ["%Y-%m-%d %H"]
+
+[timestamp_regions.date]
+x = 0
+y = 0
+width = 200
+height = 60
+
+[timestamp_regions.hour]
+x = 200
+y = 0
+width = 60
+height = 60

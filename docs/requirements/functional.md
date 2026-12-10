@@ -1,0 +1,83 @@
+# Functional requirements
+
+These are product requirements, not claims of implemented behavior. IDs are stable;
+never reuse a retired ID. Acceptance criteria are release gates verified using
+synthetic fixtures before approved company validation. Stages: F = foundation,
+D = dataset pipeline, A = application, C = comparison, V = visual analysis,
+I = BIM/schedule integration. FR-PRJ-003/004 and FR-APP-001/005 have partial
+foundation implementations; FE-SCF IDs describe the local shell's narrower scope.
+Frontend details use additional FE IDs in [frontend.md](frontend.md).
+
+## Project and camera management
+
+| ID | Stage | Requirement and measurable acceptance criteria |
+| --- | --- | --- |
+| FR-PRJ-001 | A | Maintain multiple projects. Create two synthetic projects, import data into each, and verify listing, reports and image retrieval never mix their records. |
+| FR-PRJ-002 | D/A | Maintain multiple cameras per project. Import two cameras with identical capture slots; both remain independently addressable under the same project. |
+| FR-PRJ-003 | F/D | Version camera profiles with project/camera IDs, date/hour regions, formats, interval and zone. Reject unknown schema versions, missing/unknown keys, unsafe IDs and invalid numeric ranges before processing; preserve a profile snapshot/hash per run. Foundation tests cover construction/structure, IANA zone/format configuration and supplied ROI dimensions; run snapshots and actual capture validation remain D work. |
+| FR-PRJ-004 | D | Validate configured timestamp formats, ROI bounds and IANA zone; do not use host-local time. Synthetic invalid formats, unknown zones and out-of-image regions produce explicit configuration errors before extraction. |
+| FR-PRJ-005 | D/A | Configure expected capture cadence, active date range, operating windows and time zone per camera. Two different schedules produce independently correct expected-slot reports; periods outside the configured observation window are not reported as missing. |
+
+## Ingestion and timestamps
+
+| ID | Stage | Requirement and measurable acceptance criteria |
+| --- | --- | --- |
+| FR-ING-001 | D | Accept local WebM and MP4 through replaceable adapters. Synthetic videos in both formats produce source inventory, decoder/tool versions and frame accounting; unsupported/corrupt input produces a classified error. |
+| FR-ING-002 | D | Accept existing image archives as an alternative. A synthetic directory and a supported archive format produce the same logical frame records as equivalent images from video. Declare supported archive formats; reject unsafe members before writing. |
+| FR-ING-003 | D | Enumerate every decodable frame; no fixed-rate sampling that can discard source captures. Every decoded frame receives a manifest record/disposition. Synthetic variable-duration and short-lived distinct captures are represented, reviewed or explicitly excluded with reasons. Decoder errors and unknown coverage are reported; they never imply complete source capture recovery. |
+| FR-ING-004 | D | Recognize date and hour independently with configured evidence rules. Correct synthetic date/hour regions yield candidates with raw OCR evidence and method versions; hour-only evidence remains undated until independently supported. |
+| FR-ING-005 | D | Validate candidates for calendar validity, 0–23 hour range, configured format/zone, source ordering and evidence conflicts. Invalid dates, impossible hours and contradictions enter review; no invalid candidate is promoted automatically. Confidence alone is insufficient. |
+| FR-ING-006 | D | Detect byte-identical inputs, repeated encoded/decoded frames and capture-slot collisions separately. Exact duplicates retain all provenance references. Identical pixels at different verified times remain separate capture records. No similarity-based deletion of genuine captures. |
+| FR-ING-007 | D | Detect missing expected intervals. A fixture with known gaps reports exactly those slots, with observation window/profile evidence; undecided timestamps are identified separately and do not count as verified coverage. |
+| FR-ING-008 | D | Preserve originals and provenance. Source hashes are unchanged after success, failure and cancellation; each derived frame points to a source ID, frame/member locator, run and tool/configuration versions. |
+| FR-ING-009 | D/A | Keep ambiguous, conflicting and unreadable timestamps in a review queue. A reviewer can approve, correct or exclude a candidate with actor, reason, previous value and time; history remains append-only and review items cannot vanish silently. |
+| FR-ING-010 | D | Never invent missing date, hour or finer precision. An hour-only fixture cannot produce an exact timestamp or inferred date from video PTS, file mtime, neighboring records or today's date. Explicit manual resolution records its evidence and actor. |
+| FR-ING-011 | D/A | Report progress, errors and cooperative cancellation. Every enumerated item has a terminal or resumable disposition; cancellation leaves no published partial dataset, preserves originals and reports a cancelled state distinct from failure. |
+
+## Master dataset
+
+| ID | Stage | Requirement and measurable acceptance criteria |
+| --- | --- | --- |
+| FR-DAT-001 | D | Store validated master images by project, camera and timestamp slot. An unambiguous hourly slot can use `2026-05-08_12-00.png`; the manifest explicitly states hourly precision. Exact timestamps, if available, retain seconds, offset and source precision separately. |
+| FR-DAT-002 | D | Make names collision-safe. Two distinct images in one slot never overwrite each other; deterministic disambiguators and a collision status retain both. Content-hash collisions must be detected by integrity checking, not assumed impossible. |
+| FR-DAT-003 | D | Handle DST ambiguity. Both occurrences of an autumn repeated local hour retain distinct offsets/folds; unresolved fold enters review. A spring nonexistent hour is not fabricated or treated as an expected missing capture. |
+| FR-DAT-004 | D | Emit versioned frame manifests. Every enumerated frame has a unique ID, source locator, disposition, timestamp evidence, hashes and run/configuration identity; accounting totals reconcile exactly. Unknown decode coverage is recorded separately. |
+| FR-DAT-005 | D/A | Emit missing-image and quality reports with verified, missing, review-pending, excluded and out-of-window states. Expected-slot totals reconcile with the declared schedule and distinguish processing failures from absent source evidence. |
+| FR-DAT-006 | D | Support daily and ISO-week subsets using camera-local dates, explicit reference hour and immutable membership manifests. Creating both subsets adds no duplicate master image payloads. |
+| FR-DAT-007 | D | Reproduce logical datasets. Identical inputs, tools, profiles and review decisions yield identical selected frame IDs, image hashes and normalized manifest digest; run IDs/wall-clock audit metadata are excluded from logical equality. |
+| FR-DAT-008 | D | Reprocess safely. An identical completed run reuses a verified immutable dataset; changed tools/configuration/reviews create a new revision. Failed or cancelled runs never replace the active revision; concurrent same-slot writers cannot overwrite data. |
+| FR-DAT-009 | D | Verify integrity. Missing or modified source/derived payloads fail hash verification and make the revision unavailable for publication until resolved. Never repair by silently substituting another capture. |
+
+## Application and image comparison
+
+| ID | Stage | Requirement and measurable acceptance criteria |
+| --- | --- | --- |
+| FR-APP-001 | A | Provide dashboard, project/camera selection, imports, jobs/errors, archive, review, comparison, reports/export, Soll–Ist Gantt and settings navigation. Each page has an accessible route or explicitly labeled future capability; no fabricated data or placeholder success. |
+| FR-APP-002 | C | Bildvergleich has two independent calendar date controls and independent available-hour choices. Changing one side preserves the other selection; both retrieve actual authorized stored frame IDs. See FE-CMP-001–008. |
+| FR-APP-003 | C | Show available, missing and unverified dates/hours with text and visual indicators. Default to 12:00. A missing noon capture shows an explicit absence and labeled alternatives requiring employee selection; never substitute silently. |
+| FR-APP-004 | C/V | Provide side-by-side comparison, synchronized zoom and before/after slider; retain independent timestamps, offsets, verification state and provenance labels. Heatmaps arrive only after a validated V milestone and must identify algorithm/version and limitations. |
+| FR-APP-005 | A | Default to German; German, English and Turkish are mandatory for all current and future user-facing features through centralized resources and locale-aware date/time/number formatting. All critical import, missing-data, review and permission messages render in all three languages without changing canonical metadata or selection intent. |
+| FR-APP-006 | A | Export authorized reports and dataset/subset references with revision and provenance. A synthetic export contains only the requested project/camera and reports unresolved/missing slots; no hidden substitution or private filesystem paths. |
+
+## Future construction analysis
+
+| ID | Stage | Requirement and measurable acceptance criteria |
+| --- | --- | --- |
+| FR-ANA-001 | V | Assess image quality with recorded metrics/reasons. Synthetic blur, darkness and obstruction cases expose scores and configurable thresholds; held-out validation is required before automatic exclusion. |
+| FR-ANA-002 | V | Register images and record transform, method and residual error. Known synthetic transforms meet an agreed numerical tolerance; failed registration blocks quantitative comparison. Tolerance must be approved before implementation acceptance. |
+| FR-ANA-003 | V | Normalize illumination as a derived view. Preserve originals, parameters and transform order; synthetic illumination-only changes are evaluated separately from structural change using a documented validation set. |
+| FR-ANA-004 | V | Version ROIs per camera with effective dates. A comparison identifies the exact ROI revision used; invalid/out-of-bounds geometry fails validation. |
+| FR-ANA-005 | V | Produce change detection and temporal persistence evidence. Every output identifies input frames, mask/ROI, algorithm, parameters and uncertainty; agreed held-out metrics and thresholds are mandatory before claiming dependable detection. |
+| FR-ANA-006 | V | Compare daily/weekly progress using explicit subset policies. Missing captures remain visible; a synthetic multi-day change is distinguished from a one-frame transient using a documented persistence rule. |
+| FR-INT-001 | I | Link IFC/BIM elements to project/camera/analysis evidence with explicit coordinate and unit transforms. A synthetic model round-trips element IDs and transform versions; unsupported geometry is reported. |
+| FR-INT-002 | I | Import approved Primavera P6 schedule exports through an adapter. A synthetic schedule preserves activity IDs, baseline revision, calendars, dependencies and date/time semantics; unsupported fields are reported without silent loss. |
+| FR-INT-003 | I | Show Soll–Ist Gantt with linked schedule revisions and dated observational evidence. Planned, observed and unknown states are distinct; missing or uncertain evidence cannot automatically mark an activity complete. |
+| FR-INT-004 | V/I | Quantitative progress/volume claims require independent evidence and validated geometry/calibration. A single-camera observation cannot be labeled a reliable metric excavation volume or complete project progress without a documented validation basis. |
+
+## Traceability and completion
+
+Future changes cite the relevant IDs in tests and review descriptions. Meeting the
+foundation gate does not satisfy D/A/C/V/I acceptance. No accuracy or performance
+threshold lacking an approved validation dataset is considered passed. Operational
+and release gates are in [non-functional.md](non-functional.md); stage exit criteria
+are in the [roadmap](../planning/roadmap.md).
