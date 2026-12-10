@@ -45,6 +45,19 @@ source inventory does not enumerate decoded frames or archive members.
 | FR-INV-002 | D1 | Stream SHA-256 through bounded reads, contain authorized local paths, reject nonregular/escaping sources and detect observable mutation using file observations plus pre/post-inspection hashes. Failure of an injected inspector yields no registration; successful inspection preserves original payloads. No persistent database or path-bearing public record. |
 | FR-INV-003 | D1 | Inspect local video header JSON with an injected ffprobe boundary and no decoding heuristics/network protocols. Preserve rational rates, decimal durations and unknown fields; select a documented video stream and never estimate frame counts. Test missing tool/input/video, malformed/contradictory metadata, nonzero exit and timeout. Native synthetic MP4/WebM tests execute only with already-installed tools. |
 
+## Sequential video ingestion milestone
+
+FR-ING-001/003/008/011 have partial engine evidence below. Permanent manifests,
+application jobs, OCR and complete capture-recovery claims remain outside this milestone.
+
+| ID | Stage | Requirement and measurable acceptance criteria |
+| --- | --- | --- |
+| FR-VID-001 | D1b | Emit validated immutable RGB24 frames with independent source registration/content/project/camera/stream provenance, unique one-based presentation ordinals and exact optional integer PTS/Fraction time bases. Distinguishable synthetic pixels and independent metadata verify same-frame correspondence, including delayed/repeated frames and negative/unknown timing. Camera capture times remain unknown. |
+| FR-VID-002 | D1b | Decode the selected real video stream sequentially without sampling, FPS conversion, interpolation or dropping repeated frames. MP4/WebM CFR/VFR fixtures preserve expected counts/pixels/rational timing. Shared inventory selection, coded dimensions and display hints are verified; detected corruption, empty streams, count mismatch and native failures cannot return completed. Unknown EOF coverage is explicitly warned. |
+| FR-VID-003 | D1b | Stream through a synchronous decoder-independent consumer with owned buffers, measured decoded/delivered counts, optional declared totals, exact relative position, elapsed time and warnings/errors. Token cancellation and consumer/progress exceptions release native/file/generator resources and return explicit partial outcomes. Native hard-interruption guarantees are not claimed. |
+| FR-VID-004 | D1b | Match registration hash/file observations before decoding, compare path/descriptor observations during processing, and verify a completion hash. Changed/replaced/missing/unreadable files fail explicitly; no original payload changes. Bound reads, accepted packet/RGB bytes and cooperative elapsed time; synthetic tests verify streaming allocation rather than complete-video accumulation. Controlled-root/snapshot/native-quota limitations remain documented. |
+| FR-VID-005 | D1b | Offer opt-in selected diagnostic PNG export to a new explicit directory, with ordinal filenames and a path-free provenance manifest. Tests verify pixels, timing/provenance, selection, byte budget, failure handling and refusal to overwrite directories/files. No capture-date filenames or permanent dataset publication. |
+
 ## Master dataset
 
 | ID | Stage | Requirement and measurable acceptance criteria |

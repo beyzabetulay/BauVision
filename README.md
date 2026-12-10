@@ -11,6 +11,9 @@ validated image-dataset pipeline.
 - Source inventory with independent registration/content identities, authorized
   local-file references, streaming SHA-256, profile fingerprints and header-only
   ffprobe metadata. Archives are hash-only; no archive members are inspected.
+- Sequential video decoding through optional PyAV, with owned RGB24 frames, exact
+  media PTS/time bases, source/stream/frame provenance, progress/cancellation and
+  explicit partial failures. Opt-in selected diagnostic PNGs are not a dataset.
 - Portable IANA zone lookup, numeric timestamp-format grammar, Windows-reserved ID
   rejection, bounded TOML loading and dimension-only timestamp-region checks.
 - Local FastAPI health API and explicitly synthetic catalog (two projects, two
@@ -31,7 +34,7 @@ validated image-dataset pipeline.
   schedule deviation. All unavailable business functions are explicitly labeled.
 - Synthetic Python/frontend tests, architecture, requirements and review records.
 
-No production OCR, source-frame decoding/extraction, CV algorithms, database, authentication,
+No production OCR, capture timestamps, permanent dataset generation, CV algorithms, database, authentication,
 authorization or deployment is implemented. The backend refuses production mode.
 This scaffold is for local synthetic development only. Research remains separate;
 pilot OCR results are preliminary, not production accuracy.
@@ -125,7 +128,8 @@ not configured.
 | [System architecture](docs/architecture/system.md) | Dependency direction, settings and future jobs |
 | [Dataset/storage](docs/architecture/dataset-storage.md) | Provenance, precision, collisions, DST and immutable publication |
 | [Source inventory](docs/architecture/source-inventory.md) | Registration identity, duplicates, metadata, mutation policy and native boundaries |
-| [ADRs](docs/decisions/README.md) | Seven decisions, approval status and documented amendments |
+| [Video ingestion](docs/architecture/video-ingestion.md) | Sequential decoder, frame/provenance, resources, cancellation and diagnostics |
+| [ADRs](docs/decisions/README.md) | Eight decisions, approval status and documented amendments |
 | [Roadmap](docs/planning/roadmap.md) | Dataset pipeline priority and release gates |
 | [Workflow](docs/planning/development-workflow.md) | Local commands, provisioning, testing and reviewed Git commits |
 | [Research](docs/research/ocr-experiments.md) | Supplied pilot evidence and independent validation needs |
@@ -133,13 +137,15 @@ not configured.
 | [UI refinement](docs/planning/ui-refinement-review.md) | Three-language preferences, themes, comparison controls and acceptance provenance |
 | [Foundation closure](docs/planning/foundation-closure.md) | Final polish, verified merge gates and non-blocking validation limits |
 | [Source inventory delivery](docs/planning/source-inventory-review.md) | Actual foundation merge/base, synthetic tests and feature delivery evidence |
+| [Inventory closure](docs/planning/source-inventory-closure.md) | Independently rerun source-inventory merge gates |
+| [Video ingestion delivery](docs/planning/video-ingestion-review.md) | Source merge/base receipt, native decoding evidence and limitations |
 | [Historical review](docs/planning/foundation-review.md) | Previous task snapshot before Git delivery became authorized |
 | [German help plan](docs/user-guide/README.md) | Planned employee-facing documentation |
 
 ```text
 frontend/              Local React shell, DE/EN/TR, semantic themes and frontend tests
 backend/               FastAPI application settings, REST schemas/services and tests
-src/baufortschritt/     Independent configuration and metadata-only source inventory
+src/baufortschritt/     Independent configuration, inventory and sequential decoding
 configs/profiles/      Synthetic camera profile; local profiles are ignored
 tests/                 Engine unit/integration tests and synthetic fixture guidance
 docs/                  Requirements, architecture, decisions, roadmap and reviews
@@ -156,9 +162,10 @@ requires company IT approval, authentication, project authorization and recovery
 validation. Hosting, identity provider, storage and retention remain open decisions.
 
 Follow [AGENTS.md](AGENTS.md). Retained foundation reference: `chore/project-foundation`.
-The foundation was fast-forwarded locally to main at `d27f11f`; its branch is retained.
-Current review branch: `feat/source-inventory`, created from that updated main.
-Do not merge this feature, push or begin `feat/video-ingestion` without authorization.
+The foundation reached main at `d27f11f`; source inventory was subsequently
+fast-forwarded to main at `06fb305`. Both completed branches are retained.
+Current review branch: `feat/video-ingestion`, created from that updated main.
+Do not merge this feature, push or begin `feat/timestamp-recognition` without authorization.
 
 Language and appearance preferences survive reloads. Project/camera/date/hour intent
 is retained while navigating or switching preferences in the current session, not
@@ -187,3 +194,19 @@ Native integration tests generate tiny synthetic MP4/WebM files under ignored
 `.pytest_tmp/` when FFmpeg/ffprobe are already installed. No generated media is tracked.
 The HTTP smoke now reserves fresh loopback ports; normal development remains on
 8000/5173, with optional validated `BAUFORTSCHRITT_API_PORT` for the local Vite proxy.
+
+## Use sequential decoding
+
+`VideoIngestor.run(authorized_source, registration, consume_frame, ...)` delivers
+every decoded frame synchronously with a one-based ordinal and immutable packed
+RGB24 bytes. Use CancellationToken and on_progress callbacks without an application
+framework. Check the returned completed/cancelled/failed state before accepting
+provisional consumer side effects. PTS is media presentation time, never camera time.
+
+The optional `video` extra pins PyAV 16.0.1; base imports/inventory do not require
+it. The user approved its local binary-wheel provisioning for this task. No NumPy,
+GPU, additional system package or automatic download is needed at runtime.
+The native adapter preserves coded orientation and optional display-transform hints.
+Unknown totals stay unknown; EOF without a declared count warns that coverage is
+unverified. Limits are cooperative and do not establish a native sandbox or hard
+process RAM quota. See the specification for integrity, retry and diagnostic contracts.

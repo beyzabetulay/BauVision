@@ -4,6 +4,7 @@ import hashlib
 import os
 from pathlib import Path
 import stat
+from collections.abc import Callable
 
 from baufortschritt.ingestion.errors import ErrorCode, InventoryError
 from baufortschritt.ingestion.models import AuthorizedLocalSource, ContentFingerprint, FileIdentity, FingerprintedFile
@@ -47,7 +48,10 @@ def observe_identity(source: AuthorizedLocalSource) -> FileIdentity:
         raise InventoryError(ErrorCode.UNREADABLE) from None
 
 
-def fingerprint_file(source: AuthorizedLocalSource, *, chunk_bytes: int = DEFAULT_CHUNK_BYTES) -> FingerprintedFile:
+def fingerprint_file(
+    source: AuthorizedLocalSource, *, chunk_bytes: int = DEFAULT_CHUNK_BYTES,
+    cancelled: Callable[[], bool] | None = None,
+) -> FingerprintedFile:
     if type(chunk_bytes) is not int or not 1 <= chunk_bytes <= MAX_CHUNK_BYTES:
         raise ValueError("Invalid hashing chunk size")
     path = resolve_source(source)
@@ -61,7 +65,12 @@ def fingerprint_file(source: AuthorizedLocalSource, *, chunk_bytes: int = DEFAUL
                 raise InventoryError(ErrorCode.SOURCE_CHANGED)
             digest = hashlib.sha256()
             read_bytes = 0
-            while chunk := stream.read(chunk_bytes):
+            while True:
+                if cancelled is not None and cancelled():
+                    raise InventoryError(ErrorCode.CANCELLED)
+                chunk = stream.read(chunk_bytes)
+                if not chunk:
+                    break
                 digest.update(chunk)
                 read_bytes += len(chunk)
                 if read_bytes > before.size_bytes:

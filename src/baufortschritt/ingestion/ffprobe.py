@@ -14,6 +14,7 @@ from typing import Callable
 from baufortschritt.ingestion.errors import ErrorCode, InventoryError
 from baufortschritt.ingestion.fingerprint import observe_identity, resolve_source
 from baufortschritt.ingestion.models import AuthorizedLocalSource, VideoMetadata
+from baufortschritt.ingestion.streams import select_video_stream_index
 
 
 def _unknown(value: object) -> bool:
@@ -83,6 +84,7 @@ def parse_video_metadata(payload: str) -> VideoMetadata:
         if not isinstance(root, dict) or not isinstance(root.get("streams"), list):
             raise ValueError("Missing stream structure")
         candidates = []
+        videos = {}
         indices = set()
         for stream in root["streams"]:
             if not isinstance(stream, dict):
@@ -100,11 +102,10 @@ def parse_video_metadata(payload: str) -> VideoMetadata:
             default = _int(disposition.get("default", 0))
             if attached not in (0, 1) or default not in (0, 1):
                 raise ValueError("Invalid stream disposition")
-            if not attached:
-                candidates.append((not default, index, stream))
-        if not candidates:
-            raise InventoryError(ErrorCode.NO_VIDEO)
-        _, index, video = min(candidates, key=lambda value: value[:2])
+            candidates.append((index, bool(default), bool(attached)))
+            videos[index] = stream
+        index = select_video_stream_index(candidates)
+        video = videos[index]
         container = root.get("format", {})
         program = root.get("program_version", {})
         if not isinstance(container, dict) or not isinstance(program, dict):
