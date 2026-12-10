@@ -69,6 +69,11 @@ def infer_events(observations, policy=TemporalPolicy()):
         reasons.append('first_presence_order_uncertain')
     absent = [o for o in observations if o.processed and o.state == ObservationState.ABSENT and earlier(o, first)]
     last_absent = max(absent, key=observation_order) if absent else None
+    if last_absent is not None and any(not earlier(last_absent, item) for item in positive):
+        # An undated/otherwise unordered positive may already precede this
+        # absence. Preserve it; do not claim a bounded first-appearance interval.
+        last_absent = None
+        reasons.append('absence_boundary_order_uncertain')
     if last_absent is None:
         reasons.append('already_visible_or_left_boundary_unknown')
     support = []

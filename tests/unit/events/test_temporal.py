@@ -87,3 +87,12 @@ def test_non_monotonic_asserted_order_and_incompatible_capture_groups():
     assert 'non_monotonic_source_observations' in event['reasons']
     assert 'capture_group_time_conflict' in event['reasons']
     assert event['independent_support'] == 0
+
+
+def test_undated_positive_prevents_false_bounded_first_appearance():
+    obs = [observation(1, None, 'PRESENT', order=1),
+           observation(2, '2030-01-02', 'ABSENT', order=2),
+           observation(3, '2030-01-03', 'PRESENT', order=3)]
+    event, = infer_events(obs)
+    assert event['interval_start'] is None
+    assert 'absence_boundary_order_uncertain' in event['reasons']
