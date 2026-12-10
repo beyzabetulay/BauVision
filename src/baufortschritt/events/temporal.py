@@ -56,7 +56,8 @@ def infer_events(observations, policy=TemporalPolicy()):
             ordered.setdefault(item.image.source_id, []).append(item)
         if item.capture_group and item.time.day:
             capture_times.setdefault(item.capture_group, set()).add((item.time.day, item.time.hour))
-    conflicted_groups = {group for group, times in capture_times.items() if len(times) > 1}
+    conflicted_groups = {group for group, times in capture_times.items()
+                         if len({day for day, _ in times}) > 1 or len({hour for _, hour in times if hour is not None}) > 1}
     if conflicted_groups:
         reasons.append('capture_group_time_conflict')
     for items in ordered.values():

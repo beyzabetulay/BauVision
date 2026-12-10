@@ -181,6 +181,33 @@ def test_cli_executable_demo_uses_actual_pipeline(tmp_path, capsys):
     assert main(['demo', '--output', str(tmp_path/'cli-demo')]) == 2
 
 
+def test_synthetic_cli_reuse_and_optional_group_import(demo, tmp_path):
+    root, _ = demo
+    assert main(['analyze', '--archive-root', str(root/'archive'), '--frame-index', str(root/'archive/frame_index.csv'),
+        '--date-index', str(root/'reviewed-dates.csv'), '--config', str(root/'detector.toml'), '--results', str(root/'results'),
+        '--run-id', 'synthetic-reuse', '--project-id', 'synthetic-project-a', '--camera-id', 'synthetic-camera-a-1',
+        '--source-id', 'synthetic-source', '--archive-id', 'synthetic-archive', '--timezone', 'Europe/Berlin',
+        '--mode', 'all', '--synthetic']) == 0
+    run = ResultStore(root/'results').load('synthetic-reuse')
+    assert run['synthetic'] is True and run['metrics']['detector_executions'] == 0
+    source = tmp_path/'generic.csv'
+    source.write_text('sample_id,file,date,capture_slot\na,images/a.png,2030-01-01,2030-01-01T14:00\n')
+    output = tmp_path/'adopted.csv'
+    import_dates(source, output, date_format='%Y-%m-%d', timezone='Europe/Berlin', review_reference='review')
+    entries, _, _ = read_archive(None, output, 'Europe/Berlin')
+    assert entries[0].capture_group.startswith('capture-') and entries[0].time.hour is None
+
+
+def test_progress_failure_preserves_partial_accounting(demo):
+    root, _ = demo
+    def fail(_):
+        raise RuntimeError('synthetic private callback detail')
+    run = rerun(root, on_progress=fail)
+    assert run['state'] == 'partial' and run['failure'] == 'progress_callback_failed'
+    assert run['metrics']['images_processed'] == 1 and run['metrics']['images_skipped'] == 6
+    assert 'callback detail' not in str(run)
+
+
 def test_unexpected_detector_failure_is_partial_and_sanitized(demo, monkeypatch):
     root, _ = demo
     detector = CraneDetector(replace(CraneConfig(), absent_ratio=.001))

@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import hashlib
 from dataclasses import asdict
 import json
 from pathlib import Path
@@ -37,7 +38,9 @@ def import_dates(source, output, *, date_format, timezone, review_reference):
         ObservationTime(timezone, day, hour, origin='reviewed_mapping' if day else 'unknown', review_reference=review_reference)
         group = row.get('capture_slot') or ''
         if group:
-            validate_identifier(group)
+            if len(group) > 128 or any(ord(c) < 32 for c in group):
+                raise EventError('invalid_capture_group')
+            group = 'capture-'+hashlib.sha256(group.encode()).hexdigest()[:40]
         adopted.append([name, day or '', '' if hour is None else hour, review_reference, group, ''])
     # Exclusive: evaluation inputs remain untouched; new operational mapping is
     # deliberately separate. Weekday labels are not runtime detector evidence.
@@ -101,6 +104,7 @@ def main(argv=None):
     for name in ('run-id', 'project-id', 'camera-id', 'source-id', 'archive-id', 'timezone'):
         analyze.add_argument('--'+name, required=True)
     analyze.add_argument('--source-fingerprint')
+    analyze.add_argument('--synthetic', action='store_true', help='Explicitly label synthetic fixture inputs only')
     analyze.add_argument('--mode', choices=['daily', 'weekly', 'all'], default='daily')
     for name in ('start', 'end', 'expected-start', 'expected-end'):
         analyze.add_argument('--'+name)
@@ -137,7 +141,8 @@ def main(argv=None):
                     run_id=args.run_id, project_id=args.project_id, camera_id=args.camera_id, source_id=args.source_id,
                     archive_id=args.archive_id, timezone=args.timezone, mode=args.mode, start=args.start, end=args.end,
                     expected_start=args.expected_start, expected_end=args.expected_end, source_fingerprint=args.source_fingerprint,
-                    temporal_policy=TemporalPolicy(minimum_independent_support=args.minimum_support), cancellation=token)
+                    temporal_policy=TemporalPolicy(minimum_independent_support=args.minimum_support), cancellation=token,
+                    synthetic=args.synthetic)
             finally:
                 signal.signal(signal.SIGINT, previous)
             result = dict(run_id=run['run_id'], state=run['state'], metrics=run['metrics'], events=len(run['events']))

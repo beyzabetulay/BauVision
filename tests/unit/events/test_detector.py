@@ -44,6 +44,8 @@ def test_rgb_channels_roi_thresholds_and_masters_unchanged():
 def test_bright_low_contrast_is_not_reliable_visibility():
     image = synthetic_image('absent'); image[:] = 180
     assert CraneDetector(CraneConfig()).analyze(image, visibility_reviewed=True).state == 'UNKNOWN'
+    with pytest.raises(EventError, match='invalid_visibility_review'):
+        CraneDetector(CraneConfig()).analyze(image, visibility_reviewed='false')
 
 
 @pytest.mark.parametrize('changes', [dict(roi=(0, 0, 2, 1)), dict(roi=(0, 0, 0, 1)),

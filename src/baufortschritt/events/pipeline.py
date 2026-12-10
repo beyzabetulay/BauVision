@@ -71,6 +71,8 @@ def analyze_archive(*, archive_root: Path, frame_index: Path | None, date_index:
                    duration_seconds=0.0, average_detector_seconds=None, skip_reasons={})
     started = time.monotonic()
     state = 'completed'
+    callback_failed = False
+    progress_callback = on_progress
     for entry in entries:
         identifier = 'image-'+digest([project_id, camera_id, source_id, archive_id, entry.frame_id])[:40]
         image_sha = None
@@ -79,8 +81,8 @@ def analyze_archive(*, archive_root: Path, frame_index: Path | None, date_index:
         processed, cache_hit = False, False
         failure = None
         if token.is_cancelled():
-            failure = 'analysis_cancelled'
-            state = 'cancelled'
+            failure = 'progress_callback_failed' if callback_failed else 'analysis_cancelled'
+            state = 'partial' if callback_failed else 'cancelled'
         elif entry.frame_id not in selected:
             failure = skip_reasons[entry.frame_id]
         else:
@@ -131,12 +133,14 @@ def analyze_archive(*, archive_root: Path, frame_index: Path | None, date_index:
             result.state, processed, detector.identifier, detector.version, detector.configuration_sha256,
             result.features, result.reasons, result.duration_seconds, entry.capture_group, entry.source_order, cache_hit)
         observations.append(observation)
-        if on_progress is not None:
+        if progress_callback is not None:
             try:
-                on_progress(dict(metrics, observations_accounted=len(observations), state=state))
+                progress_callback(dict(metrics, observations_accounted=len(observations), state=state))
             except Exception:
+                callback_failed = True
+                progress_callback = None
                 token.cancel()
-                state = 'cancelled'
+                state = 'partial'
     events = infer_events(observations, temporal_policy)
     daily, unresolved = aggregate_days(observations, events, expected_start=expected_start, expected_end=expected_end)
     metrics['skip_reasons'] = dict(Counter(o.reasons[0] for o in observations if not o.processed))
@@ -145,6 +149,7 @@ def analyze_archive(*, archive_root: Path, frame_index: Path | None, date_index:
         metrics['average_detector_seconds'] = metrics['detector_duration_seconds']/metrics['detector_executions']
     run = dict(schema_version=1, run_id=run_id, project_id=project_id, camera_id=camera_id, source_id=source_id,
                archive_id=archive_id, timezone=timezone, synthetic=synthetic, state=state, engine_version=__version__,
+               failure='progress_callback_failed' if callback_failed else None,
                detector=dict(cache_context, parameters=asdict(detector.config)), temporal_policy=asdict(temporal_policy),
                archive_index_sha256=index_sha, reviewed_dates_sha256=dates_sha, mode=mode,
                requested_start=start, requested_end=end, expected_start=expected_start, expected_end=expected_end,

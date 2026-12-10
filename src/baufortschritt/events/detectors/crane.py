@@ -104,6 +104,8 @@ class CraneDetector:
         return features, mask
 
     def analyze(self, rgb, *, visibility_reviewed=False):
+        if type(visibility_reviewed) is not bool:
+            raise EventError('invalid_visibility_review')
         tick = time.monotonic()
         f, _ = self.measure(rgb)
         cfg = self.config

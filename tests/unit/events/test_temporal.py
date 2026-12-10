@@ -96,3 +96,11 @@ def test_undated_positive_prevents_false_bounded_first_appearance():
     event, = infer_events(obs)
     assert event['interval_start'] is None
     assert 'absence_boundary_order_uncertain' in event['reasons']
+
+
+def test_partial_hour_precision_does_not_conflict_with_same_reviewed_capture():
+    obs = [observation(1, '2030-01-01', 'PRESENT', group='same'),
+           observation(2, '2030-01-01', 'PRESENT', group='same', hour=14)]
+    event, = infer_events(obs)
+    assert 'capture_group_time_conflict' not in event['reasons']
+    assert event['independent_support'] == 1
