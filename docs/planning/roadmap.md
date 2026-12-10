@@ -9,8 +9,8 @@ uses synthetic fixtures before separately approved company validation.
 | F: project foundation | Validated engine, local shell, DE/EN/TR, Light/Dark/System, comparison intent and documented boundaries | Closed by user-authorized local fast-forward to main `d27f11f`; browser/Windows/production-readiness gates remain open. |
 | D1: source inventory | FR-INV-001–003; partial FR-ING-001/002/008 | Closed after independent review and authorized local fast-forward to main `06fb305`; archive member ingestion remains planned. |
 | D1b: sequential video ingestion | FR-VID-001–005; partial FR-ING-001/003/008/011 | Closed after independent review/time-budget correction and authorized fast-forward to main `0e314cb`. |
-| D2a: configurable recognition | FR-OCR-001–005; partial FR-ING-004/009 | Implemented on unmerged `feat/timestamp-recognition`: independent date/hour/weekday evidence, local Tesseract and label-isolated diagnostics. No verified capture timestamp or production-accuracy claim. |
-| D2: timestamp evidence and review records | FR-ING-004/005/009/010, FR-DAT-003 | Date/hour candidate separation, semantic profile checks, DST/error fixtures, null unknowns and evidence-based review decisions; independent pilot validation plan approved before OCR promotion. |
+| D2a: configurable recognition | FR-OCR-001–005; partial FR-ING-004/009 | Closed after review and authorized local fast-forward to main `f2294bb`; independent date/hour/weekday evidence, local Tesseract and label-isolated diagnostics. No production-accuracy claim. |
+| D2: timestamp evidence and review records | FR-VAL-001–008; partial FR-ING-005/007/009/010/011, FR-DAT-003 | Implemented on unmerged `feat/timestamp-validation` from `f2294bb`: review-first policy, bounded chronology, IANA/DST, manual history, streaming and independent evaluation tools. Company evaluation/policy approval remains open. |
 | D3: reusable master dataset | FR-ING-006/007/011, FR-PRJ-005, FR-DAT-001–009 | Immutable publication, duplicate/collision handling, explicit gaps, manifests, daily/weekly references, repeat-run equivalence, cancellation/disk-full/concurrency integrity tests. This completes the first product milestone. |
 | A: secure employee application | FR-PRJ-001/002, FR-APP-001/005/006, FE-NAV, FE-THM, NFR-AUTH/ISO/I18N | FastAPI/React/PostgreSQL foundation, mandatory German/English/Turkish resources and reusable Light/Dark/System preferences, authorized project/camera/import/archive/review/report flows. Authentication and project policy tested before real multi-user access. |
 | C: Bildvergleich | FR-APP-002/003/004, FE-CMP-001–007 | Independent calendars/hours, actual stored images, noon-missing alternatives, verified availability, synchronized zoom/slider and accessibility checks using Vitest/Playwright. |
@@ -20,12 +20,13 @@ uses synthetic fixtures before separately approved company validation.
 
 ## Recommended next branch
 
-After human review and separately authorized recognition merge:
-`feat/timestamp-validation`. Consume immutable candidates, define evidence/ambiguity,
-cross-field/timezone/DST/sequence and manual-review policies, and test valid-looking
-wrong OCR, missing fields and conflicts. Never infer/fill camera timestamps or silently
-correct sequence evidence. Independent company labeling/acceptance policy remains
-required. No validation branch, permanent dataset or automatic promotion is started.
+After validation review and separate authorization: `feat/dataset-storage`.
+Implement the permanent timestamped master-image store, scoped manifests, source/frame/
+slot identities, exclusive collision-safe writes, integrity/repeat-run/cancellation
+semantics and publication gates around approved validation decisions. Keep unresolved
+or provisional decisions out of real publication. Daily/weekly sampling, deduplication
+algorithms, actual retrieval APIs and other roadmap features need their own explicit
+scope approval. No next branch or storage work is started by validation delivery.
 
 ## Decisions requiring owners
 

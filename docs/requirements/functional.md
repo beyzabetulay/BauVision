@@ -60,8 +60,9 @@ application jobs, OCR and complete capture-recovery claims remain outside this m
 
 ## Timestamp recognition evidence milestone
 
-These implemented engine contracts are partial FR-ING-004/009 evidence. FR-ING-005
-timestamp verification, cross-field/sequence/DST validation and promotion remain future.
+These implemented engine contracts are partial FR-ING-004/009 evidence. The separate
+FR-VAL milestone below implements provisional cross-field/sequence/DST decisions;
+independent reliability approval and dataset publication remain outstanding.
 
 | ID | Stage | Requirement and measurable acceptance criteria |
 | --- | --- | --- |
@@ -70,6 +71,24 @@ timestamp verification, cross-field/sequence/DST validation and promotion remain
 | FR-OCR-003 | D2a | Execute local configurable Tesseract with binary memory input, bounded stdout/stderr draining, finite timeout, cancellation and sanitized errors. Preserve raw TSV/word text/confidence/version; native synthetic and injected failure tests distinguish missing executable/language, encoding, malformed output, empty, nonzero exit and timeout. Confidence is not calibrated correctness probability. |
 | FR-OCR-004 | D2a | Preserve frame/profile/strategy/ROI/raw/normalized/parsed provenance and every conflict independently for date/hour/weekday. Strict two-digit hours reject ambiguous single digits; retain missing timing/precision. Always collect minimum evidence despite valid primary output; exhaustive mode is explicit. Metrics count attempts, candidates, empty/malformed/conflicting/failure/partial states, never unlabeled accuracy. Cancellation cannot produce ingestion success. |
 | FR-OCR-005 | D2a | Provide user-operated local image/CSV evaluation with no ground-truth input to generation. Tests prove unchanged OCR calls/candidates under changed labels, correct per-method exact/valid-wrong counts, potential recovery, trusted slot grouping, unreadable-image denominators and exclusive output. Reports distinguish candidate recovery from absent automatic-selection accuracy; no private data is accessed by agents. |
+
+## Timestamp validation milestone
+
+Implemented development contracts, not production-accuracy or publication approval.
+Persistent review queues, complete expected-slot coverage and storage remain future
+FR-ING/FR-DAT work. Unit evidence is in `tests/unit/timestamps/validation`; integration
+and isolated dependency evidence is in timestamp recognition/validation integration tests.
+
+| ID | Stage | Requirement and measurable acceptance criteria |
+| --- | --- | --- |
+| FR-VAL-001 | D2 | Preserve typed source/fingerprint/project/camera/frame/stream/profile/evidence identities, candidate values, checks, policy digest/version, four states, selected/proposed values, ambiguity and immutable automatic/manual history. Evidence digests and selected-value invariants fail explicitly. |
+| FR-VAL-002 | D2 | Check Gregorian/leap dates, 0–23 hours, inclusive optional capture-date range, whole-hour precision, configured civil cadence/anchor and optional independent weekday consistency. Invalid settings fail, missing evidence is never inferred; identity/recipe mismatches cannot be promoted. |
+| FR-VAL-003 | D2 | Default plausible candidates to review. Preserve all conflicts and bounded combinations; explicit provisional consistency acceptance requires complete unique fields, independent weekday/date match, configured bounds/cadence and a unique feasible slot. Neither confidence nor correlated PSM agreement verifies correctness; tests preserve valid-wrong acceptance limits. |
+| FR-VAL-004 | D2 | Use bounded per-source/stream context only under explicitly established chronology. Cover repeats, possible interval gaps, calendar transitions, backwards observations/ordinals, unknown/conflicting intermediates, multiple sources and context eviction. Temporal checks may challenge but never promote or generate timestamps. |
+| FR-VAL-005 | D2 | Use pinned configured IANA rules; distinguish civil hour, slot identity, derived UTC slot boundary, ambiguous folds and nonexistent hours. Synthetic Europe/Berlin spring/autumn tests preserve both offsets and prohibit arbitrary fold choice. Unsupported mappings fail explicitly. |
+| FR-VAL-006 | D2 | Expose review reason/candidates/conflicts/frame/proposal and explicit human approval/correction/rejection with reviewer, audit time, evidence and immutable linked history. Corrections stay separate from OCR; fold resolution requires independent human evidence. No persistent review screen/database. |
+| FR-VAL-007 | D2 | Integrate sequential ingestion/recognition/validation with one-decision buffering, bounded context, cooperative cancellation, progress, EOF flushing, four disposition counters and explicit partial/failure accounting. Synthetic native integration preserves frames/PTS; failed sinks are not retried. Counts are not measured accuracy. |
+| FR-VAL-008 | D2 | Score fixed policy decisions separately from OCR recovery only after runtime returns. Changed labels leave decisions/calls unchanged; event grouping prevents repeated-frame inflation, unreadable inputs remain in requested denominators and fold accuracy remains unknown. Document exact local Fedora/Fish evaluation with separate development/untouched sets. |
 
 ## Master dataset
 

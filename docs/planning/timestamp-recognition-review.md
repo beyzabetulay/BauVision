@@ -1,5 +1,10 @@
 # Timestamp recognition delivery review
 
+Historical recognition delivery evidence follows; the authorized closure and merge
+receipt on 2026-12-10 is recorded below and in
+[timestamp validation review](timestamp-validation-review.md). Recognition is now
+merged at `f2294bb`; earlier unmerged/next-scope statements describe the prior delivery.
+
 ## Video review, correction and merge receipt
 
 Starting state matched branch `feat/video-ingestion` / `f01fb3b`, main `06fb305`,

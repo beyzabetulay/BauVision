@@ -18,6 +18,10 @@ validated image-dataset pipeline.
   date/hour/optional weekday candidates, bounded crop preprocessing/Tesseract TSV,
   raw evidence, conflicts, progress/cancellation and a user-operated evaluation CLI.
   Candidates are unverified; no capture timestamps or missing precision are fabricated.
+- Framework-independent timestamp validation with versioned review-first policy,
+  calendar/cadence/source checks, bounded explicit-order sequence checks, IANA/DST
+  ambiguity, immutable manual review history and cancellable streaming integration.
+  Optional experimental automatic acceptance is provisional, not verified ground truth.
 - Portable IANA zone lookup, numeric timestamp-format grammar, Windows-reserved ID
   rejection, bounded TOML loading and dimension-only timestamp-region checks.
 - Local FastAPI health API and explicitly synthetic catalog (two projects, two
@@ -38,7 +42,7 @@ validated image-dataset pipeline.
   schedule deviation. All unavailable business functions are explicitly labeled.
 - Synthetic Python/frontend tests, architecture, requirements and review records.
 
-No verified capture timestamps, permanent dataset generation, comparison/CV analysis, database, authentication,
+No independently verified real capture timestamps, permanent dataset generation, comparison/CV analysis, database, authentication,
 authorization or deployment is implemented. The backend refuses production mode.
 This scaffold is for local synthetic development only. Research remains separate;
 pilot OCR results are preliminary, not production accuracy.
@@ -153,7 +157,7 @@ not configured.
 ```text
 frontend/              Local React shell, DE/EN/TR, semantic themes and frontend tests
 backend/               FastAPI application settings, REST schemas/services and tests
-src/baufortschritt/     Independent configuration, inventory, decoding and OCR evidence
+src/baufortschritt/     Independent configuration, ingestion, OCR evidence and validation
 configs/profiles/      Synthetic camera profile; local profiles are ignored
 tests/                 Engine unit/integration tests and synthetic fixture guidance
 docs/                  Requirements, architecture, decisions, roadmap and reviews
@@ -173,9 +177,9 @@ Follow [AGENTS.md](AGENTS.md). Retained foundation reference: `chore/project-fou
 The foundation reached main at `d27f11f`; source inventory was subsequently
 fast-forwarded to main at `06fb305`. Both completed branches are retained.
 Video ingestion was subsequently reviewed, corrected and fast-forwarded to main
-`0e314cb`; its completed branch is retained. Current review branch:
-`feat/timestamp-recognition`, created from that updated main. Do not merge, push
-or begin `feat/timestamp-validation` without authorization.
+`0e314cb`; its completed branch is retained. Recognition closure then reached main
+at `f2294bb`. Current review branch: `feat/timestamp-validation`, created from that
+updated main. Do not merge validation, push or start dataset storage without approval.
 
 Language and appearance preferences survive reloads. Project/camera/date/hour intent
 is retained while navigating or switching preferences in the current session, not
@@ -248,5 +252,30 @@ PYTHONPATH=src .venv/bin/python -m baufortschritt.timestamps.benchmark \
 Replace placeholders yourself; they are not shell-ready literal paths. Follow the
 [independent validation guide](docs/user-guide/ocr-validation.md) for executable
 private-path prompts and exact CSV/metric interpretation. Ground truth only scores
-already generated candidates. No automatic-selection accuracy is reported. The coding
+already generated candidates and optional validation decisions. Recognition-only
+runs report recovery; opt-in policy runs add separate acceptance/error/review counts. The coding
 agent does not need, and must not receive, private inputs or labels.
+
+## Timestamp validation
+
+Recognition closure was reviewed and locally fast-forwarded into main at `f2294bb`
+from `0e314cb`; the recognition branch remains available. Validation is developed
+separately on `feat/timestamp-validation` from that exact base and is not merged.
+
+```python
+from baufortschritt.timestamps.validation import (
+    ExpectedSource, TimestampValidator, load_validation_policy,
+)
+policy = load_validation_policy(policy_path)
+validator = TimestampValidator(profile, policy, ExpectedSource.from_registration(registration))
+decision = validator.validate(recognition_evidence)
+```
+
+The committed [synthetic policy](configs/profiles/synthetic-validation.toml) defaults
+to review. [Validation architecture](docs/architecture/timestamp-validation.md) defines
+states, reason codes, provisional policy limits, chronology, slots and manual actions.
+The [Fedora/Fish evaluation guide](docs/user-guide/ocr-validation.md) provides exact
+local commands and separate OCR-recovery/policy/event metrics. Ground truth never
+enters runtime decisions. See [delivery evidence](docs/planning/timestamp-validation-review.md)
+for current executed checks and limitations. The next suggested branch is
+`feat/dataset-storage`, requiring separate authorization; no storage feature is started.

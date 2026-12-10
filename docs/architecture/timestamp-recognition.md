@@ -1,8 +1,10 @@
 # Configurable timestamp recognition evidence
 
-Implemented on `feat/timestamp-recognition` from merged video ingestion `0e314cb`.
-Recognition generates evidence; timestamp selection, DST/sequence validation, manual
-promotion, temporal correction and permanent datasets remain separate future work.
+Implemented on `feat/timestamp-recognition` from merged video ingestion `0e314cb`;
+reviewed and fast-forwarded into main at `f2294bb`.
+Recognition generates evidence; the separate
+[validation layer](timestamp-validation.md) now implements policy decisions, DST/sequence
+checks and manual contracts. Temporal correction and permanent datasets remain future work.
 
 ## Modules and interface
 
@@ -142,7 +144,9 @@ image-bomb protection. Evaluation wraps still images with explicit evaluation ID
 ordinal 1/stream index 0 as conventions, and unknown PTS; these are not claimed video
 registrations or invented capture metadata.
 
-Next `feat/timestamp-validation` should consume immutable candidates and evidence,
-define independent consistency/DST/review policy and preserve uncertainty. No
-selection/verification, temporal correction, missing-time filling or dataset publication
-has been implemented or started. Company multi-month/nighttime validation remains open.
+The separate `timestamps/validation` package now consumes these immutable candidates,
+keeps explicit uncertainty and supports review/provisional policy decisions. The
+benchmark optionally accepts `--validation-policy` for separate post-decision scoring;
+without it, recognition-only behavior and null automatic accuracy remain compatible.
+Company multi-month/nighttime evaluation and production acceptance remain open. No
+missing-time filling, temporal correction or dataset publication is implemented.

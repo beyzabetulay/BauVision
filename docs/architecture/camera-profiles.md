@@ -26,11 +26,11 @@ bounds must fit exactly. There is no clamping/resizing of invalid coordinates.
 | precision | Only `hour` implemented. Minutes/seconds/exact capture instants are unsupported and rejected |
 | capture_interval_minutes | For schema 2, a positive whole-hour multiple up to 1440: 60, 120, etc. Cadences such as 30 or 90 explicitly fail; there is no silent hourly slot assignment |
 | date_format | Independent numeric date format using existing directive grammar, exactly year/month/day; examples `%Y-%m-%d`, `%d.%m.%Y`. No time/offset/locale directives |
-| timezone | Existing portable IANA validation; retained for future validation, never used to invent an OCR date/time |
+| timezone | Existing portable IANA validation; used by the separate validation layer, never used to invent an OCR date/time |
 | mode | `primary_fallback` or explicitly requested `exhaustive` |
 | minimum_attempts | 2–8 per field; every field must provide at least this many strategies |
 | fields | Unique `date`, `hour`, optionally `weekday`; each contains 2–8 ordered strategies |
-| weekday_tokens | Seven unique alphabetic configured spellings, in caller-defined canonical order. OCR matches these case-insensitively; no weekday is derived from date |
+| weekday_tokens | Seven unique alphabetic configured spellings, in Monday-to-Sunday order. OCR matches these case-insensitively; no weekday is derived from date |
 
 Each `[[recognition.fields.date]]` / `.hour` / `.weekday` entry has a unique portable
 `name`, PSM 3–13, nonempty printable character `whitelist`, language such as `eng`
@@ -70,3 +70,21 @@ not camera source code. Tesseract language data/provisioning are local IT decisi
 there are no automatic downloads. Config changes require a new profile reference.
 Date/hour candidates remain independent fields and never become verified camera
 timestamps merely because configuration, syntax or PSM agreement passes.
+
+## Separate validation policy
+
+Camera schemas and canonical recognition hashes remain unchanged by validation.
+A separate bounded TOML [synthetic policy](../../configs/profiles/synthetic-validation.toml)
+records `version = "conservative-v1"`, `acceptance = "review_only"` (default) or
+explicit experimental `"provisional_consistency"`, precision `"hour"`,
+`cadence_anchor_hour`, candidate/context caps and optional inclusive `expected_start`/
+`expected_end` TOML dates (both or neither). Automatic consistency acceptance requires
+both bounds and independently recognized weekday evidence. Actual per-camera policies
+belong in ignored `*.local.toml` files; the caller explicitly binds a camera/profile
+and source registration to the selected policy. Every decision records both digests.
+
+Validation v1 supports daily civil-hour lattices: intervals 60, 120, 180, 240, 360,
+480, 720 or 1440 minutes, anchored at the configured civil hour. Unsupported intervals
+fail even if recognition can generate evidence at another whole-hour cadence. No
+phase comes from the daily reference hour. No current project dates/ROIs are embedded.
+See [validation](timestamp-validation.md) for experimental acceptance and zone limits.

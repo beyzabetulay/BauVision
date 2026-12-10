@@ -1,6 +1,6 @@
 # Architecture decision records
 
-Records dated 2026-12-04. **Accepted** means an explicit constraint selected in the
+Records dated individually (initial set 2026-12-04). **Accepted** means an explicit constraint selected in the
 project brief; it does not mean the full feature is implemented or infrastructure
 approved. **Proposed** means details need engineering/company review. Supersede
 records explicitly; never rewrite history to hide a changed decision.
@@ -16,6 +16,7 @@ records explicitly; never rewrite history to hide a changed decision.
 | [ADR-007](ADR-007-timestamp-provenance-and-validation.md) | Accepted | Evidence-based timestamps and explicit ambiguity |
 | [ADR-008](ADR-008-sequential-video-decoding.md) | Proposed | Optional PyAV sequential decoding with same-frame pixel/timing correspondence |
 | [ADR-009](ADR-009-configurable-ocr-evidence.md) | Proposed | Configurable local OCR evidence and label-isolated evaluation |
+| [ADR-010](ADR-010-conservative-timestamp-validation.md) | Proposed | Conservative timestamp validation and auditable review |
 
 Accepted choices are grounded in the brief, not external benchmarks. The exact
 manifest schema, API contracts, production executor, native tool versions, hosting

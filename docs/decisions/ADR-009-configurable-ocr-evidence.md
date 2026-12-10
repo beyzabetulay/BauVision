@@ -22,8 +22,10 @@ The dark synthetic fixture demonstrates correlated valid-but-wrong recognition.
 
 Provide a local benchmark whose ground truth only scores already-generated evidence.
 Report per-method exact matches, false valid candidates and potential recovery,
-separating per-frame and trusted manually grouped slot denominators. No automatic
-selection policy or corresponding accuracy claim is implemented.
+separating per-frame and trusted manually grouped slot denominators. Recognition itself
+implements no automatic selection policy. The separate ADR-010
+validation layer adds an explicitly provisional policy with independent evaluation
+metrics; no production accuracy claim is established.
 
 Rejected: importing pilot scripts/annotations, hardcoded current-site ROIs, hour-only
 results promoted to exact timestamps, executing every combination unconditionally,

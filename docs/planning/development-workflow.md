@@ -164,7 +164,17 @@ and provenance; never infer missing time or substitute a different noon image.
 
 Foundation reached main at `d27f11f`; source inventory reached `06fb305` and corrected
 video ingestion reached `0e314cb` through explicit local fast-forward authorization.
-Completed branches remain available. `feat/timestamp-recognition` starts from that
-updated main and stays unmerged for review. Next suggested scope: `feat/timestamp-validation`
-after separate review/merge/feature approval. Do not auto-start it or any dataset,
-analysis, database, authentication or deployment feature.
+Completed branches remain available. Recognition closure was locally fast-forwarded
+to main `f2294bb`; `feat/timestamp-validation` starts from that verified base and
+remains unmerged. Its [review receipt](timestamp-validation-review.md) records exact
+commands and synthetic evidence. Independent company evaluation, browser execution
+and Windows validation remain separate outstanding gates. Next recommended scope is
+`feat/dataset-storage` after separate authorization; do not start storage, analysis,
+database, authentication or deployment automatically.
+
+For user-operated local labeling and policy evaluation in Fedora/Fish, follow the
+[OCR and validation guide](../user-guide/ocr-validation.md). On a separately approved
+Windows environment, run `.\.venv\Scripts\python.exe -m pytest`, frontend npm checks,
+and `.\.venv\Scripts\python.exe backend/tests/smoke_local.py`; validate subprocess
+cleanup, path/identifier handling and pinned timezone/DST behavior. Windows commands
+are workflow instructions, not executed test evidence.

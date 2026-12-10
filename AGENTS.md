@@ -55,8 +55,9 @@ accuracy. Windows commands and remaining portability checks belong in the workfl
 
 Inspect branch, status, staged changes and history before modifying Git state.
 Use `main` for stable tested code. Retain `chore/project-foundation` and
-`feat/source-inventory` and `feat/video-ingestion` references; timestamp recognition
-is developed on `feat/timestamp-recognition` from updated main. Future branches/merges require explicit
+`feat/source-inventory` and `feat/video-ingestion` and `feat/timestamp-recognition` references. Recognition
+closure reached main at `f2294bb`; timestamp validation is developed on
+`feat/timestamp-validation` from that verified updated main. Future branches/merges require explicit
 task authorization. Preserve initial commits.
 If the named branch exists, inspect it instead of creating a duplicate.
 Use Conventional Commits with English messages. Stage explicit reviewed paths;
@@ -136,4 +137,7 @@ small crops and bounded local Tesseract pipes. Do not add a duplicate OpenCV ins
 Ground truth is evaluation-only and must never reach candidate generation. Private
 validation is user-operated; do not request/access their files/labels/paths. Reports
 are sensitive local diagnostics, not tracked data or production accuracy. Do not merge
-recognition or start `feat/timestamp-validation` without explicit authorization.
+`feat/timestamp-validation` or start `feat/dataset-storage` without explicit authorization.
+Validation is review-first; provisional consistency acceptance is not independently
+verified OCR accuracy. Preserve decision/correction history, pinned IANA ambiguity
+and bounded explicitly ordered temporal context. No runtime ground-truth inputs.

@@ -4,10 +4,27 @@ Changes follow Conventional Commits; Unreleased does not imply a deployed releas
 
 ## Unreleased
 
+### Timestamp validation
+
+- Reviewed recognition and added a deterministic correlated wrong-hour regression;
+  locally fast-forwarded main from `0e314cb` to `f2294bb`, retaining the branch.
+- Added typed versioned validation decisions with original evidence/digests, four
+  dispositions, calendar/range/cadence/weekday/source checks and conflict preservation.
+- Added default review-only and explicitly experimental consistency acceptance;
+  matching weekday does not independently verify the hour or establish ground truth.
+- Added bounded explicitly ordered temporal context, repeats/possible gaps/unknowns,
+  pinned IANA DST slot identities and explicit human corrections/history/fold evidence.
+- Integrated sequential ingestion/recognition/validation, cooperative cancellation,
+  one-decision finalization, progress and partial/failure accounting.
+- Extended local benchmark with separate label-isolated policy and grouped event
+  scoring; added Fedora/Fish instructions. No real company evaluation was accessed.
+- Validation stays on `feat/timestamp-validation`; no permanent storage, API/UI,
+  database, timestamp filling, production deployment or automatic accuracy claim.
+
 ### Configurable timestamp recognition
 
 - Reviewed/corrected video-ingestion time budgets and fast-forwarded main from
-  `06fb305` to `0e314cb`. Recognition stays on its separate unmerged branch.
+  `06fb305` to `0e314cb`. Recognition was subsequently merged at `f2294bb` after closure review.
 - Added backward-compatible schema-2 camera OCR profiles, preserved schema-1 digests,
   validated regions/recipes/limits and explicit hour-only cadence/precision support.
 - Added immutable RGB ROI/grayscale handling, configurable cubic/CLAHE/adaptive/
@@ -19,7 +36,8 @@ Changes follow Conventional Commits; Unreleased does not imply a deployed releas
 - Reused installed NumPy/OpenCV Headless without downloads/duplicate OpenCV packages.
 - Recorded synthetic native OCR evidence, including correlated valid-but-wrong PSM
   agreement under dark contrast; synthetic tests do not establish production accuracy.
-- No timestamp verification, temporal correction, missing-time filling or dataset publication.
+- Recognition itself performs no timestamp verification; validation is a separate layer.
+  No temporal correction, missing-time filling or dataset publication.
 
 ### Sequential video ingestion
 
@@ -37,7 +55,7 @@ Changes follow Conventional Commits; Unreleased does not imply a deployed releas
 - Added opt-in exclusive ordinal-based diagnostic PNGs and path-free manifests.
 - Added synthetic pixel/timing/stream/rotation/truncation/resource/failure tests and
   ADR-008. No OCR, capture-time inference, permanent datasets or new API/UI feature.
-- Video ingestion remains unmerged; native hard resource isolation, browser and
+- Video ingestion was merged at `0e314cb`; native hard resource isolation, browser and
   Windows validation remain outstanding.
 
 ### Source inventory
