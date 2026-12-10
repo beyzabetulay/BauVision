@@ -59,13 +59,21 @@ only with current explicit authorization after review and passing checks. Safe-d
 inactive local branches only when their tips are fully reachable from main and no
 worktree depends on them; use `git branch -d`, never force deletion. Preserve all
 commits and unique work. Future feature branches/merges require task authorization.
+Start each coherent feature from current verified main. After meaningful Conventional
+Commits, review and relevant tests, integrate with `git merge --no-ff` and an English
+`merge: integrate ...` message. Do not fast-forward feature integrations or squash
+meaningful development history by default. Verify merged main before safe deletion
+of a completed feature branch; its integration boundary remains in the merge graph.
 If the named branch exists, inspect it instead of creating a duplicate.
 Use Conventional Commits with English messages. Stage explicit reviewed paths;
 never use `git add .`. Inspect `git diff --cached` and run
 `git diff --cached --check` before committing. Do not amend, rewrite history,
-force push, or merge without explicit current user authorization. If a fast-forward
-merge is authorized, verify clean tracked/index state, passing required checks and
-ancestry; use `--ff-only` and stop on divergence. Never commit secrets, company data,
+force push, or merge without explicit current user authorization. A safe fast-forward
+reference update to already verified integration history is distinct from feature
+integration: require explicit authorization, clean tracked/index state, passing checks
+and ancestry; use `--ff-only` and stop on divergence. Repository-local `merge.ff=false`
+supports the feature convention; do not change global or unrelated Git settings.
+Never commit secrets, company data,
 generated outputs or the virtual environment. If `.git` is read-only, request only
 the necessary local Git command approval. If denied, leave changes uncommitted
 and report the limitation; never change filesystem permissions or use another

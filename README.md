@@ -213,8 +213,13 @@ see the [delivery receipt](docs/planning/construction-events-review.md) for exac
 commands, counts, failures, environment restrictions and final audit results.
 
 Use small Conventional Commits, explicitly reviewed paths and requirement IDs.
-Merge only authorized, verified work; preserve history and safe-delete only fully
-merged inactive branches. No push is performed automatically.
+Start coherent features from verified main, review/test them, then integrate with
+`git merge --no-ff` and a meaningful `merge: integrate ...` message. Do not fast-forward
+or squash meaningful feature histories by default. Verify merged main before safely
+deleting an inactive feature branch. Safe fast-forward reference updates to an already
+verified integration graph are a separate operation. No push is performed automatically.
+See the [Git workflow](docs/planning/development-workflow.md#feature-integration-convention)
+and [preserved-history reconstruction](docs/planning/merge-topology.md).
 
 ## Data protection and security
 

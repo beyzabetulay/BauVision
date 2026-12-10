@@ -135,6 +135,44 @@ and after checking worktree dependencies; preserve every unique commit. Inspect 
 branch instead of overwriting it. The initial inspection found an unborn main and
 staged ignore rules; the baseline was committed before creating the foundation branch.
 
+### Feature integration convention
+
+Start one coherent feature from current verified main; retain meaningful English
+Conventional Commits. Review its final diff and execute relevant tests before any
+explicitly authorized integration. Use a genuine non-fast-forward merge so the
+development phase remains visible after safe branch deletion:
+
+```fish
+git switch main
+git switch -c feat/excavation-detection
+
+# Only after a separately authorized implementation, commits, review and tests:
+git switch main
+git merge --no-ff feat/excavation-detection \
+  -m "merge: integrate excavation detection"
+
+# Verify merged main before removing its fully merged inactive branch:
+git branch -d feat/excavation-detection
+```
+
+This example does not authorize or start excavation detection. Future tasks still
+need explicit scope/merge authorization. Do not fast-forward feature integrations
+or squash meaningful feature history by default. Use `git merge --no-ff` explicitly;
+repository-local `git config --local merge.ff false` supplies the same default.
+No global Git configuration, unrelated settings or remotes are changed.
+
+A fast-forward **reference update** to an already reconstructed and verified merge
+graph is different: after clean-tree/index and ancestry/content checks, explicitly
+authorized `git merge --ff-only` can advance main without removing any merge nodes.
+Stop on divergence; never reset/force-update main or rewrite original commits.
+Verify the resulting main and tests before safe branch deletion. Deleting the
+feature ref retains its merge topology; backup/recovery refs remain local and are
+never included in an indiscriminate all-branches/all-tags push.
+
+The original fast-forward deliveries remain truthfully recorded in historical
+receipts. The [topology reconstruction](merge-topology.md) adds current integration
+commits while preserving every original commit and the exact application tree.
+
 Local Git is explicitly authorized. If the sandbox blocks `.git` writes, request
 narrow command approval for `git add`, `git commit` or `git switch`; never change
 permissions, create replacement metadata, amend, rewrite history, force push or
