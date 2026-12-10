@@ -1,0 +1,22 @@
+# No host node_modules, caches, private settings, media or generated builds.
+**
+!Dockerfile
+!nginx.conf
+!package.json
+!package-lock.json
+!.npmrc
+!index.html
+!tsconfig.json
+!vite.config.ts
+!playwright.config.ts
+!src/
+!src/**/
+!src/**/*.ts
+!src/**/*.tsx
+!src/**/*.css
+!tests/
+!tests/**/
+!tests/**/*.ts
+!tests/**/*.tsx
+**/*.local.*
+**/.env*
