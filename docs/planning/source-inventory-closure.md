@@ -1,5 +1,8 @@
 # Independent source inventory closure review
 
+> Historical milestone receipt. Branch/status statements describe that delivery.
+> Current integration and safe branch cleanup are recorded in [construction-event review](construction-events-review.md).
+
 Starting state verified: `feat/source-inventory` at `c4b5f57`, seven commits ahead
 of main `d27f11f`, clean tracked/index state. Five pre-existing untracked research
 files remain byte-preserved and excluded from delivery.

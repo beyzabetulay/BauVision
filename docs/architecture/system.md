@@ -1,251 +1,160 @@
 # System architecture
 
-## Scope and boundaries
+## Current scope
 
-Baufortschritt is a modular monolith for multiple projects, cameras, source types
-and employees. This foundation supplies a validated engine configuration boundary,
-a local synthetic FastAPI API and a React/TypeScript/Vite shell. The local processing
-engine is implemented through timestamp validation; real data storage, authentication
-and deployment remain future work.
+Baufortschritt is a modular local application for camera-based construction
+observations and a daily evidence-linked event timeline. The framework-independent
+Python engine supplies configuration, source inventory, sequential video decoding,
+timestamp evidence/validation and construction-event analysis. FastAPI serves
+precomputed results; React consumes same-origin REST. No production database,
+authentication, worker broker, IFC/P6 processing or deployment is implemented.
 
 ```mermaid
 flowchart TD
-    Employee[Employee browser: React / TypeScript / Vite]
-    API[FastAPI: authentication and project authorization]
-    Services[Application services and job coordination]
-    Engine[Framework-independent Python processing engine]
-    Repositories[Repository adapters: SQLAlchemy / PostgreSQL]
-    Files[Company-controlled filesystem storage]
-    Tools[Local FFmpeg / Tesseract / OpenCV / scikit-image]
-    Employee -->|REST| API
-    API --> Services
-    Services --> Engine
-    Services --> Repositories
-    Services --> Files
-    Engine --> Tools
+    Images[Existing image archive + reviewed dates] --> CLI[Local operator analysis CLI]
+    Profiles[Versioned detector / camera configurations] --> CLI
+    CLI --> Engine[Framework-independent Python engine]
+    Engine --> Native[Optional local OpenCV / NumPy / Pillow]
+    Engine --> Results[Bounded local JSON results + feature cache]
+    Browser[React / TypeScript / Vite] -->|same-origin REST| API[FastAPI local scoped adapter]
+    API --> Results
+    API -->|registered IDs + integrity checks| Images
+    API --> Reviews[Append-only manual review revisions]
 ```
 
-Arrows describe dependency/call direction. Storage and job execution are accessed
-through explicit contracts at engine boundaries; the engine does not import
-FastAPI, application services, ORM models or database-specific code. Repository
-implementations stay in the application layer. React never invokes processing
-tools directly or receives storage paths. Media access is authorized by the backend.
+Only code with a defined responsibility is created. The engine imports no FastAPI,
+React, SQLAlchemy, backend/frontend or experiments. Optional native libraries load
+inside relevant adapters; base configuration/time/event contracts remain usable
+without those stacks. Backend application services own local access configuration
+and translate engine records into API behavior. The frontend receives IDs, not roots.
 
 ## Module responsibilities
 
-| Area | Responsibility | Foundation state |
-| --- | --- | --- |
-| `src/baufortschritt/core` | Shared configuration, domain values/errors; later job/progress contracts | Validated profiles, portable IANA zone/format checks and dimension-only ROI checks |
-| `ingestion` | Inventory, sequential decoding and frame accounting | Implemented header-only registration plus optional PyAV sequential frames, exact provenance, integrity, progress/cancellation and selected diagnostics; persistent manifests/jobs remain planned |
-| `timestamps` | Configurable local OCR, independent candidates and evaluation | Implemented unverified date/hour/optional weekday evidence; timestamp selection/validation/promotion remain planned |
-| `datasets` | Manifests, immutable publication, duplicate/gap reports and subsets | Planned |
-| `vision` | Quality, registration, normalization and change primitives | Planned |
-| `analysis` | Temporal/persistence and progress interpretation | Planned |
-| `integrations` | IFC/BIM and schedule adapters | Planned |
-| `backend/app/api` | REST transport; future authenticated identity and project policy | Local health and explicitly synthetic catalog routes |
-| `backend/app/services` | Use-case coordination and transaction boundaries | Synthetic catalog use case only |
-| `backend/app/schemas` | Transport models, separate from engine domain values | Health/demo catalog response contracts |
-| `backend/app/models`, `repositories` | Persistence models and storage adapters | Planned |
-| `backend/app/workers` | Job executor adapter, lifecycle and resource limits | Planned |
-| `backend/tests` | Offline ASGI contract tests | Implemented; no database |
-| `backend/migrations` | Alembic migrations | Planned |
-| `frontend/src` | REST client, components, pages, hooks, layouts, locales, theme, types | Eleven-page shell, DE/EN/TR, Light/Dark/System and controlled comparison intent/empty image panels |
-| `frontend/tests` | Vitest and Playwright acceptance checks | Component/client tests and one browser integration spec; see execution report for actual runs |
-| `deployment` | Approved Docker Compose configuration and operational instructions | Planned |
-| `experiments` | Research scripts and hypotheses, never runtime imports | Existing, preserved |
+| Area | Implemented responsibility |
+| --- | --- |
+| `core` | Immutable versioned camera profiles, shared portable identifiers and pinned IANA validation |
+| `ingestion` | Authorized source references, bounded fingerprints, header-only ffprobe and optional sequential PyAV frame consumers |
+| `timestamps` | Independent raw/normalized/parsed OCR evidence, configurable crops/strategies, bounded Tesseract and label-isolated evaluation |
+| `timestamps/validation` | Review-first calendar/identity/cadence/weekday/zone checks, bounded explicit-order chronology, manual contracts and cancellable streaming |
+| `events` | Existing-image archive/date adapter, actual configured crane analysis, temporal candidates, daily summaries, feature/result persistence and operator CLI |
+| `backend/app/api`, `services`, `config` | Local health/catalog and scoped precomputed run/event/day/image/review access with explicit authorized roots |
+| `frontend/src` | Existing layout/selectors/comparison scaffold; Bautagebuch and daily Ist-Gantt; shared locale/theme/formatters |
+| `tests`, `backend/tests`, `frontend/tests` | Synthetic engine/native/CLI/ASGI/component tests, separate browser specs and bounded HTTP smoke |
+| `experiments` | Preserved local research, never imported by production |
 
-Create directories when actual code/tests need them. Avoid placeholder services,
-duplicate model hierarchies and dozens of empty packages. The first adapter will
-establish a narrow protocol based on the dataset/provenance specification.
+## Supporting profiles and timestamps
 
-## Foundation profile schema
+[Camera profiles](camera-profiles.md) preserve schema-1 loading and canonical hashes.
+Schema 2 adds configurable OCR evidence. Project/camera/source identifiers use one
+validator; private source locations remain outside public registration records.
+Profile files are bounded UTF-8 TOML. Unsafe zones/formats/regions/limits fail before
+native processing; dimensions are checked explicitly. The declared pinned tzdata
+is used instead of host TZPATH. None of those checks certifies capture correctness.
 
-The structural version-1 loader accepts exactly the fields in
-`configs/profiles/synthetic-camera.toml`. `schema_version` must be integer 1.
-Project/camera IDs match `[a-z0-9][a-z0-9_-]{0,63}` and exclude Windows reserved
-device names (`con`, `prn`, `aux`, `nul`, `com1`–`com9`, `lpt1`–`lpt9`). Capture interval is an integer
-from 1 through 1440 minutes and reference hour is an integer from 0 through 23;
-booleans are rejected as integers. Format strings form a nonempty list, each 1–128
-characters without control characters. Require `%Y`, `%m`, `%d`, `%H`; optionally
-allow `%M`, `%S`, `%f`, `%z` and literal `%%`. Reject repeated/unknown directives,
-two-digit years and locale/platform-specific directives. This defines configuration
-grammar, not recognition or validation of an actual capture timestamp.
-`timezone` must resolve in the declared bundled `tzdata` database; reject unsafe
-path components and missing zones. Do not rely on host-local time or the OS TZPATH.
-Date/hour regions each have exactly `x`, `y`, `width` and `height`: integer origins
-0–100000 and positive dimensions 1–100000. These bounds define the preliminary
-schema, not supported image resolutions. `validate_for_image(width, height)` checks
-rectangle bounds with explicit dimensions; future ingestion must call it after
-decoding. Overlap between date/hour regions is permitted. Files are UTF-8 TOML,
-limited to 64 KiB before parsing. Direct value construction enforces the same
-invariants. Actual timestamp/DST evidence, operating windows, storage containment
-and upload handling remain future boundaries. The loader trusts the caller to
-select an authorized profile path; it is not an upload endpoint.
+[Video ingestion](video-ingestion.md) preserves same-frame RGB/PTS and one-based
+presentation ordinals, repeated frames, rational time bases and explicit incomplete
+coverage. PTS is media position, never camera time. Synchronous consumers have
+separate time budgets. Cancellation/native limits are cooperative, not hard isolation.
 
-## Target technology decisions
+[Recognition](timestamp-recognition.md) retains independent date/hour/optional weekday
+candidates, every attempt/conflict, raw evidence and full frame/profile provenance.
+[Validation](timestamp-validation.md) defaults to review. Provisional consistency is
+not independent truth; confidence or PSM agreement alone never certifies a candidate.
+Ground-truth labels belong only to evaluation after runtime decisions return.
 
-Python processes media using local FFmpeg, Tesseract, OpenCV and scikit-image.
-FastAPI coordinates the engine; React/TypeScript/Vite forms the employee interface.
-PostgreSQL stores application entities through SQLAlchemy; Alembic manages schema
-migrations. pytest covers Python, Vitest/Playwright cover frontend workflows.
-Docker Compose on approved company infrastructure is the deployment target.
+Construction observations use a minimal [existing-archive adapter](construction-events.md):
+reviewed day-only mappings, optional reliable hour or exact supplied time, explicit
+unknowns and independent operational adoption of dates. No OCR run, weekday or
+complete hour is required. Existing recognition/validation hour-only policies are
+unchanged; exact manually supplied minutes/seconds are not discarded.
 
-The engine requires Python 3.12+, standard-library TOML parsing and pinned `tzdata`
-for portable timezone validation. Application dependencies are optional engine
-extras; the engine wheel contains only `baufortschritt`, not the backend. The backend
-runs from repository source. `requirements-dev.lock` pins the reviewed Python
-development dependency closure; the frontend has an npm integrity lock.
-`requirements.txt` remains the unchanged research snapshot. Lock updates require
-explicit registry approval; production artifact signing/hashes, native tool versions
-and offline company provisioning remain future work. No Redis,
-Celery, Kubernetes or microservice split is necessary for the current design.
+## Construction-event flow
 
-## Local application scaffold
+The operator supplies an already existing image root/index, reviewed date mapping,
+configuration and a new result run ID. Images are processed one at a time; sparse
+sampling/refinement and content/configuration-aware caching are explicit. The first
+real detector measures configured red crane-mast pixels and height-band support,
+with limited visibility indicators. Missing red is not reliable absence without
+reviewed visibility; UNKNOWN never becomes ABSENT through temporal context.
 
-The backend exposes only `GET /api/v1/health`, `GET /api/v1/demo/catalog` and local
-OpenAPI JSON. Interactive API docs are disabled to avoid CDN assets. The catalog
-contains two explicitly synthetic projects with two cameras each; it returns no
-media, progress metrics or filesystem paths. Application settings accept only
-development/test and refuse production mode. Host validation and loopback launch
-commands are development safeguards, not authentication.
+Temporal candidates retain absence/presence bounds, unknowns, capture independence,
+gaps, conflicts and limitations. Daily summaries preserve mixed states and
+unprocessed images. Only configured expected ranges imply missing days. Automatic
+first-visible events remain review-required; no installation/completion/removal or
+overall progress is inferred. Manual observations/verified days/corrections are
+separate provenance and append history without changing original automatic records.
 
-The frontend uses same-origin REST through Vite's loopback proxy. Hash routes keep
-all eleven pages navigable without production routing infrastructure. Project/camera
-and comparison intent live above page components. Locale and theme providers never
-key/remount the workspace by preference; changing either preserves project, camera,
-date and hour selections. Locale and theme preferences persist in separate
-localStorage keys with session-only notices if storage is blocked. Selection intent
-remains in memory across routes and is not persisted on reload.
+The small local result store uses schema/digest envelopes, exclusive complete-file
+publication and bounded optimistic review revisions. It persists across restarts;
+it is not ADR-003's comprehensive master dataset or a new database architecture.
+Existing images are never re-extracted/copied by analysis. See the [event specification](construction-events.md)
+for limits, failures, recovery, cache identity, API paths and semantics.
 
-German (`de`, default), English (`en`) and Turkish (`tr`) have identical centralized
-translation shapes and are mandatory for future features. Shared Intl formatters
-handle dates, hours and numbers. Comparison dates are ISO civil strings and capture
-hours are integers: a UTC formatting anchor prevents browser-zone date shifts and
-does not establish capture evidence. The header's Today date is the current browser
-date, distinct from selected camera dates and future real capture instants.
+## Application scope and local safety
 
-`ThemeProvider` owns Light/Dark/System preference and resolved light/dark state.
-New users default to Light regardless of OS. System uses a media-query listener;
-explicit Light/Dark stops following it. The header toggle selects the opposite
-resolved theme explicitly, while Settings exposes all modes. The root `data-theme`
-selects semantic CSS tokens and native `color-scheme`; components share one stylesheet.
-Tokens include statuses, inputs, disabled states, tables and visualization roles.
-No additional UI framework or external service is introduced.
+Default catalog/health report synthetic development. Production mode is rejected.
+`BAUFORTSCHRITT_LOCAL_CONFIG` explicitly opts into configured results/authorized
+project/camera/source/archive roots, without exposing those paths to the browser.
+Non-synthetic operation additionally has a distinct local-operator catalog/notice.
+The legacy `/api/v1/demo/catalog` URL supports this mode for selector compatibility.
+No automatic directory discovery, upload endpoint, analysis job endpoint or browser
+filesystem path input exists. Interactive CDN-backed API docs remain disabled.
 
-`Comparison` is a controlled view over typed A/B selection records. It exposes two
-native date controls and two 24-hour selectors, both initially 12:00 with no selected
-dates. Hour options are unverified reference slots. Empty image panels and unknown
-dataset-range text remain visible; only the chosen civil span/calendar-day count is
-computed. No image API, availability service, capture timestamp, registration or
-analysis result is invented. Future integration must replace unverified options with
-authorized manifest-backed availability and frame IDs; zoom/slider remain future work.
+Event routes require loopback peer and allowed Host/Origin, reject cross-site/
+forwarded requests and require a custom JSON write header. Body limits, scope
+binding, safe relative references, content rechecks and same-origin images constrain
+local handling. This is not authenticated multi-user authorization or hostile-file
+isolation. Do not expose Vite/API on a LAN, proxy/tunnel private access, or deploy
+anonymous company data. Reviewer references are audit labels, not proven identities.
 
-Configuration responsibilities: camera profiles describe source/capture geometry
-and semantics; `backend/app/config.py` describes application mode; Vite proxy/server
-settings describe local serving; deployment secrets/storage/identity remain future
-IT-owned configuration. `.env.example` documents shell exports and is not loaded
-automatically. No camera coordinates, job executor or media import are added to
-application configuration. There is no production or real multi-user mode.
+All processing/storage remains local, with no external API, model download,
+telemetry exporter or cloud data storage. Agent development uses only synthetic
+workspace fixtures. Operator runtime support for external authorized paths does
+not expand agent permissions. Private outputs/profiles/labels remain outside Git.
 
-## Source inventory boundary
+## Frontend preferences and semantics
 
-The [source inventory contract](source-inventory.md) implements the first metadata
-step on a distinct review branch from the verified foundation. Project/camera/source
-IDs share one core validator. Content hashes never replace registration identity;
-private authorized locations never enter public registration records. A small injected
-VideoInspector protocol isolates native execution. Rates/durations preserve Fraction/
-Decimal precision and unknown fields; no count is derived from duration × FPS.
-Header-only probing can lack geometry. Two bounded hashes and file observations
-reject observable mutation before the locked in-memory registration transaction.
+Hash navigation retains existing routes and adds journal (twelve pages total).
+Project/camera, comparison selections and event filters live above page components.
+DE default, EN and TR resources have centralized key parity. Light default, Dark
+and System share semantic tokens; System follows live OS/browser changes. The
+compact header theme control and Settings stay synchronized. Locale/theme persist
+in localStorage with session-only fallback. Scope/date/hour intent persists across
+navigation/preferences in memory; it is not restored on page reload.
 
-This registry is not a database, authorization service, immutable source store,
-decoder or job executor. Archives are fingerprinted without member inspection.
-Future backend/CLI/job adapters must establish authorization, translate application
-messages into DE/EN/TR, apply resource limits and revalidate source identity before
-decoding. Source-inventory development adds no upload or source-management UI/API.
+Civil selections remain canonical ISO strings; shared formatters use a UTC anchor
+only for display, not invented capture instants. Exact supplied timestamps display
+in the camera zone. Hours are shown only when available, labeled as buckets where
+appropriate. Current time in the header is an audit/display clock, not capture evidence.
+Bautagebuch shows actual REST results, evidence, features, history, manual entry and
+review. Terminplan separates confirmed-day milestones, appearance uncertainty,
+unresolved dates and explicitly supplied manual duration spans; Soll is unavailable.
 
-## Future data flow
+Bildvergleich remains an independent controlled selection scaffold with two dates,
+reference hours, empty image panels and unknown dataset range. New event image
+retrieval does not silently implement comparison availability, preferred-hour
+replacement, registration/zoom/slider or quantitative change interpretation.
 
-The [camera schema](camera-profiles.md) and [timestamp recognition contract](timestamp-recognition.md)
-extend decoding through independent ROI consumers. Recognition keeps raw/normalized/
-parsed evidence separate, never combines fields into a verified capture timestamp,
-and exposes explicitly local evaluation with labels outside generation. OpenCV/Tesseract
-are optional native adapters, not application/database dependencies. Schema 1 and
-its logical profile hashes remain compatible; OCR requires explicit schema-2 settings.
+## Deferred architecture and release gates
 
-The [video ingestion contract](video-ingestion.md) implements sequential frame
-consumption independently of application jobs. PyAV is an optional adapter, not an
-OCR/CV dependency of frame consumers. One AVFrame supplies pixels and PTS; frames
-are provisional until integrity/completion checks succeed. Normal EOF with unknown
-count warns about unverified coverage. No camera time is inferred from media time.
-ADR-008 remains Proposed for production native provisioning/resource isolation.
+[Dataset storage](dataset-storage.md)/ADR-003 remains Proposed and deferred as a
+mandatory prerequisite. Its immutable source/frame/slot/manifests and publication
+requirements remain valuable when a concrete product need warrants that scope.
+Future authenticated application entities may include projects, memberships,
+profiles, source registrations, dataset revisions, reviews, reports and schedule
+activities. SQLAlchemy/PostgreSQL/Alembic and company deployment choices remain
+proposals, not current runtime requirements. No Redis/Celery/microservice split is
+justified by this slice.
 
-1. Authenticate and authorize the employee for a project/camera and import action.
-2. Resolve a versioned profile; validate semantic configuration and safe input paths.
-3. Inventory sources, hash originals and reserve a job/workspace with resource limits.
-4. Enumerate decoded frames or safe archive members; record every disposition.
-5. Extract/validate timestamp candidates, keeping uncertain cases in review.
-6. Resolve duplicates/collisions, evaluate configured expected slots and build a
-   revision in staging. No inferred timestamp fills a gap.
-7. Verify manifest/accounting/integrity and atomically publish an immutable revision.
-8. Serve authorized availability, images, review state and reports by immutable IDs.
+Any future job execution must retain framework-independent progress/cancellation,
+explicit partial outcomes and short application transactions. Native hard limits,
+filesystem/database recovery, concurrency/durability and immutable dataset publication
+need their own evidence. Real multi-user service requires authenticated project
+policy before private media access; local safeguards do not satisfy that gate.
 
-The engine accepts explicit input/profile/output references; it never discovers
-company files or scans private directories. Raw media, profile versions and derived
-datasets are outside Git. Only synthetic configuration examples are committed.
-
-## Job model and transaction boundaries
-
-Proposed lifecycle: `queued -> running -> succeeded | failed | cancelled`, with
-`cancellation_requested` recorded while a running job reaches a safe checkpoint.
-Stages include inventory, decode, timestamp, validation, dataset and publication.
-Progress events carry job/stage, processed counts, known/unknown total, warnings
-and errors. Unknown totals must remain unknown. User-facing percentages are not
-fabricated. Do not equate enumerated video frames with verified capture slots.
-
-Engine operations will accept a cooperative cancellation token and progress sink
-through framework-independent contracts. A local executor is sufficient initially;
-application workers persist state/heartbeats and own subprocess timeout/termination.
-Native operations need explicit deadlines because cooperative cancellation cannot
-interrupt a stalled decoder by itself. Cancellation before publication discards or
-quarantines staging, preserves originals and leaves published revisions unchanged.
-
-Database transactions cannot atomically commit filesystem writes. The proposed
-publication protocol writes verified immutable artifacts, then marks an indexed
-revision published in a short application transaction. Readers only see published
-revisions. Recovery reconciles orphaned staging/artifacts and incomplete publication
-markers idempotently; automatic cleanup respects active jobs and audit/retention
-policy. Concurrent publication uses unique revision keys and exclusive writes.
-
-## Entity and storage separation
-
-Proposed application entities: Project, Camera, ProfileRevision, InputSource, Job,
-DatasetRevision, FrameRecord, CaptureSlot, ReviewDecision, Subset, UserMembership,
-Report and AuditEvent. Names are conceptual, not an ORM schema. Project/camera IDs
-are always explicit; a user must have project permission for every object lookup.
-
-Filesystem: immutable source/derived image bytes and exportable manifests. Database:
-application identity, authorization, job state, indexed metadata and review actions.
-Versioned dataset manifests are portable provenance records; database indexes are
-rebuildable from published manifests and audit/review records, with a documented
-recovery protocol. Review decisions form new revisions rather than editing old
-manifests. See [dataset-storage](dataset-storage.md) for proposed schemas and layout.
-
-## Open decisions and evidence
-
-IT must approve hosting, identity provider, role policy, TLS/secrets, storage quotas,
-retention, backup and recovery targets. Engineering must validate decoder behavior,
-timestamp evidence policy, manifest schema, native-tool versions, job resource
-limits and registration accuracy before those features are accepted. ADR-002/003
-remain Proposed; accepted ADRs capture explicit project constraints, not deployment
-approval. No production security or analysis accuracy is claimed.
-
-## Implemented timestamp validation boundary
-
-The [timestamp validation engine](timestamp-validation.md) consumes recognition
-evidence without FastAPI/React/database imports. It supplies review-first decisions,
-calendar/identity/cadence/weekday/IANA checks, bounded explicit-order temporal context,
-human action history and cancellable sequential integration. Ground truth belongs
-only to benchmark scoring after runtime returns. There are no new processing API,
-review UI, persistent jobs or dataset publication endpoints. Any future exposed
-status/error/review flow must use centralized DE/EN/TR and shared Light/Dark/System.
+IT/product must approve identity/roles, hosting/networking, retention/backups,
+restore targets, quotas/native isolation and licensing/publication. Independent
+detector/temporal usefulness, accessibility/browser and Windows checks remain open.
+The primary roadmap is visual observability → evaluated methods → event diary →
+daily Ist → further detectors → optional approved local models → IFC/P6 → Soll–Ist.
+No further feature starts automatically. See [ADR-011](../decisions/ADR-011-local-construction-event-slice.md).

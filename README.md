@@ -1,281 +1,278 @@
 # Baufortschritt
 
-Company construction progress analysis application for construction managers,
-project managers and employees. The design supports future projects, cameras and
-input sources. The next product milestone is a reusable video/image-archive to
-validated image-dataset pipeline.
+Local construction-camera analysis for evidence-linked construction observations,
+a construction event diary and a daily observed timeline. The long-term objective
+is a camera-based **Ist-Terminplan**, compared with a future Primavera P6
+**Soll-Terminplan**. Images establish visible observations and uncertainty; they do
+not independently certify installation, technical completion or overall progress.
 
-## Implemented foundation
+## Project overview
 
-- Framework-independent Python engine with validated, immutable camera profiles.
-- Source inventory with independent registration/content identities, authorized
-  local-file references, streaming SHA-256, profile fingerprints and header-only
-  ffprobe metadata. Archives are hash-only; no archive members are inspected.
-- Sequential video decoding through optional PyAV, with owned RGB24 frames, exact
-  media PTS/time bases, source/stream/frame provenance, progress/cancellation and
-  explicit partial failures. Opt-in selected diagnostic PNGs are not a dataset.
-- Configurable local timestamp recognition from schema-2 profiles: independent
-  date/hour/optional weekday candidates, bounded crop preprocessing/Tesseract TSV,
-  raw evidence, conflicts, progress/cancellation and a user-operated evaluation CLI.
-  Candidates are unverified; no capture timestamps or missing precision are fabricated.
-- Framework-independent timestamp validation with versioned review-first policy,
-  calendar/cadence/source checks, bounded explicit-order sequence checks, IANA/DST
-  ambiguity, immutable manual review history and cancellable streaming integration.
-  Optional experimental automatic acceptance is provisional, not verified ground truth.
-- Portable IANA zone lookup, numeric timestamp-format grammar, Windows-reserved ID
-  rejection, bounded TOML loading and dimension-only timestamp-region checks.
-- Local FastAPI health API and explicitly synthetic catalog (two projects, two
-  cameras per project). No filesystem discovery, imports, jobs or analysis results.
-- React/TypeScript/Vite application with eleven navigable pages, reusable layout,
-  synthetic project/camera selection and mandatory German/English/Turkish resources.
-  German is the new-user default; locale-aware date/time/number formatting and
-  persisted language preference preserve scope, page, date and hour selections.
-- Reusable Light/Dark/System themes with Light as the new-user default, shared
-  semantic tokens, a header quick toggle and synchronized Settings controls.
-  System follows live OS/browser changes; preferences persist in localStorage.
-  The compact header button uses local sun/moon icons and translated names/tooltips.
-  Dark backgrounds use a neutral charcoal palette; Light retains the accepted design.
-- Bildvergleich scaffold with two independent dates and hourly selectors, visible
-  selections, noon defaults, selected-range information and two empty image panels.
-  Dataset range and image availability remain explicitly unknown; no images are fetched.
-- Dashboard placeholders for images, coverage, processing, construction progress and
-  schedule deviation. All unavailable business functions are explicitly labeled.
-- Synthetic Python/frontend tests, architecture, requirements and review records.
+The project investigates useful information from one stationary construction camera.
+Classical image processing comes first; no model training, fine-tuning, GPU, cloud
+AI or external image-processing service is required. The first detector measures
+configured red tower-crane mast visibility. Other detectors require separate research
+and evaluation. CPU-first local operation targets ordinary workstations around
+16 GB RAM; no hardware throughput or memory guarantee has been established.
 
-No independently verified real capture timestamps, permanent dataset generation, comparison/CV analysis, database, authentication,
-authorization or deployment is implemented. The backend refuses production mode.
-This scaffold is for local synthetic development only. Research remains separate;
-pilot OCR results are preliminary, not production accuracy.
+## Current development status
 
-## Run locally
+**Implemented:** reusable ingestion/timestamp engines and an existing-image archive →
+crane observations → temporal candidates → daily summaries → local persistence →
+FastAPI → Bautagebuch/daily Ist-Gantt vertical slice, exercised with synthetic data.
 
-Use the existing project virtual environment and installed frontend dependencies.
-No activation or automatic environment-file loading is required. From the repository
-root, start the backend in one terminal:
+**Experimental:** camera-specific HSV crane classification, visibility checks,
+negative evidence and persistence parameters. Automatic events always require review.
+User-reported camera experiments guide methodology; independent general accuracy
+and certified construction-schedule equivalence have not been established.
 
-```bash
-PYTHONPATH=src .venv/bin/python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+**Planned:** additional detectors, stronger independent evaluation, image comparison
+retrieval/registration, production authorization/storage/operations, optional approved
+local pretrained models if needed, IFC assistance and Primavera Soll–Ist integration.
+
+**Known verification gaps:** browser execution (workspace Chromium unavailable),
+Windows operation, independent company-data usefulness/accuracy and production
+security/recovery remain unverified. Component/live-HTTP React tests and HTTP smoke are separate
+from browser execution. This is not a production-ready anonymous network service.
+
+## Features
+
+- Source inventory: authorized roots, separate registration/content identities,
+  streaming fingerprints, profile binding and bounded header-only ffprobe metadata.
+- Sequential optional PyAV ingestion preserving every emitted RGB frame, rational
+  PTS/time base, presentation ordinal, integrity, cancellation and partial accounting.
+- Configurable local timestamp recognition with original OCR evidence/conflicts,
+  and review-first calendar/identity/cadence/timezone/DST validation and human history.
+  Correlated Tesseract agreement is not independent verification. OCR is optional
+  supporting infrastructure, not a prerequisite for construction analysis.
+- Existing PNG/JPEG archives and frame-index CSV, or independently dated subsets;
+  reviewed operational dates, optional hour/exact timestamp, unresolved dates and
+  source provenance remain distinct. PTS never supplies capture dates.
+- Actual configurable normalized-ROI HSV crane-mast detection, red density,
+  vertical band support and visibility indicators; PRESENT/ABSENT/UNKNOWN evidence.
+- Conservative first-visible candidates with appearance intervals, independent
+  capture support, repeated-frame handling, explicit gaps and uncertain boundaries.
+- Daily observation aggregation preserving conflicts, unprocessed/unknown images
+  and missing days only within an explicitly configured expected range.
+- Sequential daily/weekly/all analysis, targeted date refinement, content/configuration
+  caches, measured work counters and safe persistent local snapshots/audit revisions.
+- Scoped event API, registered image evidence, manual observations and explicit
+  verification/correction/rejection without replacing the original automatic evidence.
+- Bautagebuch with date/type/status filters, daily list, evidence/details/history;
+  daily Ist-Gantt with reviewed milestones, uncertainty intervals, optional explicit
+  manual activity spans and an honest unavailable Soll state.
+- German (default), English and Turkish; Light (default), Dark and System themes,
+  compact theme control and persisted language/appearance preferences.
+- Existing Bildvergleich selection scaffold preserved. Its image retrieval, verified
+  availability, zoom and slider remain planned; event evidence is a separate workflow.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A[Existing image archive + reviewed dates] --> B[Python engine: detector observations]
+    B --> C[Temporal candidates + daily summaries]
+    C --> D[Local JSON results + append-only reviews]
+    D --> E[FastAPI: scoped loopback REST + evidence]
+    E --> F[React: Bautagebuch + daily Ist-Gantt]
+    V[Optional video / timestamp supporting engines] -.-> A
+    P[Future Primavera / IFC adapters] -.-> F
 ```
 
-In another terminal, enter `frontend/` and run:
+The framework-independent engine lives under `src/baufortschritt`; it imports no
+FastAPI, React, SQLAlchemy or application code. The backend reads precomputed results;
+it does not analyze images during page requests. The frontend receives registered
+IDs, never filesystem roots. No PostgreSQL, Redis, broker or new deployment stack is
+required for the current slice. The proposed comprehensive dataset design remains
+separate; existing master images are neither copied nor re-extracted.
 
-```bash
+## Repository structure
+
+```text
+src/baufortschritt/
+  core/                  Profiles and identifiers
+  ingestion/             Inventory and sequential decoding
+  timestamps/            OCR evidence, validation and evaluation
+  events/                Archives, crane detector, temporal/daily analysis, local store, CLI
+backend/app/             FastAPI configuration, routes and services
+backend/tests/           ASGI tests and local HTTP/browser-server helpers
+frontend/src/            React pages, REST clients, shared locales and themes
+frontend/tests/          Component tests and distinct browser specifications
+configs/profiles/        Synthetic camera/OCR/validation examples
+configs/events/          Synthetic detector and local-operator templates
+tests/unit/              Engine invariants and failures
+tests/integration/       Synthetic native/CLI and dependency-boundary checks
+docs/                    Requirements, specifications, ADRs, research and user guides
+```
+
+Legacy local research originals are documented in
+[legacy artifacts](docs/research/legacy-artifacts.md); private data and generated
+outputs are deliberately outside the tracked repository structure.
+
+## System requirements and installation
+
+Python 3.12+ and Node 22.12+ are required. Development uses the existing `.venv` and
+frontend dependencies on Linux. `pyproject.toml` is the package dependency contract;
+`requirements-dev.lock` pins the reviewed Linux development closure. `frontend/package-lock.json`
+records npm versions/integrity. The original local `requirements.txt` is a historical
+research snapshot, not an alternative application install contract.
+
+The base engine requires pinned `tzdata`. Optional extras: `events` (already used
+NumPy, OpenCV Headless and Pillow), `video` (PyAV), `ocr` (NumPy/OpenCV Headless),
+`backend`, `backend-test`, `test`. Native FFmpeg/ffprobe and Tesseract/English language
+data are needed for their native integration cases; crane analysis needs neither
+OCR nor original video. Never install a second OpenCV variant alongside Headless.
+
+No dependency acquisition is required when the supplied environment is present.
+For a new approved environment, follow the exact project-local provisioning commands
+in [development workflow](docs/planning/development-workflow.md). Registry access
+needs explicit approval; do not install system packages or automatically download
+browsers/models. Windows needs its own environment and independent validation.
+
+## Quick start — Fedora/Fish
+
+From the repository root, create a **new** synthetic demonstration directory:
+
+```fish
+env PYTHONPATH="$PWD/src" .venv/bin/python -m baufortschritt.events.cli demo \
+  --output .build-tmp/crane-demo
+```
+
+Start the backend:
+
+```fish
+env PYTHONPATH="$PWD/src" \
+  BAUFORTSCHRITT_LOCAL_CONFIG="$PWD/.build-tmp/crane-demo/operator.local.toml" \
+  .venv/bin/python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+```
+
+In another terminal, from the repository root:
+
+```fish
+cd frontend
 npm run dev
 ```
 
-Open `http://127.0.0.1:5173`. Vite proxies `/api` to the loopback backend. The API
-provides `/api/v1/health`, `/api/v1/demo/catalog` and `/api/v1/openapi.json`.
-Interactive API docs/CDN assets are disabled. Navigation and planned pages work if
-the API is unavailable; an explicit error/retry replaces synthetic selection.
+Open `http://127.0.0.1:5173`, select Beispielprojekt A / Beispielkamera 1 and open
+**Bautagebuch**. Select the generated crane-mast candidate to inspect image evidence.
+Open **Terminplan** for the daily uncertainty interval. Supply a reviewer reference,
+reason and explicit day to verify an event; its original interval remains in history.
+Reopening pages/restarting services reads results without recalculation. Existing
+output directories are never overwritten; choose a fresh name to repeat the demo.
 
-Windows PowerShell backend command from the root (separate Windows environment):
+## Local analysis and configuration
 
-```powershell
-$env:PYTHONPATH = "src"
-.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
-```
+The [executable operator guide](docs/user-guide/construction-events.md) covers existing
+archives, date adoption, private configuration, analysis, diagnostics, manual review
+and cache reuse. It uses Fish prompts and `micro`; no source-code changes are needed.
 
-Run `npm run dev` from `frontend/` in a second terminal. Do not copy a Linux virtual
-environment to Windows. Windows runtime validation remains outstanding.
+- `frame_index.csv`: `frame_id,filename,pts,time_base_num,time_base_den,pts_seconds,width,height`.
+- Operational dates: `image_ref,date,review_reference`, with optional hour, reliable
+  exact offset timestamp, capture group, reviewed visibility and declared source order.
+- Generic `sample_id,file,date,hour,weekday,capture_slot` can be explicitly adopted
+  into a separate operational mapping. Evaluation labels never automatically become
+  production verification; OCR remains independent and optional.
+- Copy synthetic templates to ignored `configs/events/*.local.toml`; configure a
+  camera-specific normalized ROI, HSV/feature/visibility parameters and authorized
+  roots/results. Camera OCR profiles remain versioned independently.
+- Default daily analysis, optional weekly first pass and `all` date-interval refinement
+  share content/configuration-aware caches. Sparse analysis may miss short events.
+- Day-only observations need no hour. Reliable minutes/seconds are retained when
+  supplied, not discarded or fabricated. Configured camera zones preserve DST uncertainty.
 
-## Verify offline
+The backend configuration is opt-in via `BAUFORTSCHRITT_LOCAL_CONFIG`, not browser
+paths or automatic `.env` loading. Private operation requires deliberate local
+acknowledgment and `synthetic=false`; default operation remains synthetic. API paths
+and local result schema are documented in the [event specification](docs/architecture/construction-events.md).
+
+## Development and testing
 
 From the repository root:
 
-```bash
+```fish
 .venv/bin/python -m pytest
+.venv/bin/python backend/tests/smoke_local.py
 ```
 
 From `frontend/`:
 
-```bash
+```fish
 npm test
 npm run typecheck
 npm run build
-npm run test:e2e -- --list
+env PLAYWRIGHT_BROWSERS_PATH="$PWD/../.playwright-browsers" npm run test:e2e
 ```
 
-Root pytest includes engine and backend ASGI tests; `pytest tests` selects only the
-engine suite. Test files remain under ignored `.pytest_tmp/`. Playwright discovery
-is not browser execution. Browser binaries are not provisioned by this task; running
-`npm run test:e2e` requires a separately approved local browser installation. See the
-[completion review](docs/planning/foundation-completion-review.md) for exact evidence.
-The newer [UI refinement review](docs/planning/ui-refinement-review.md) separates
-user-supplied manual baseline acceptance from current automated checks. No browser
-execution or manual acceptance of the new controls is inferred from that feedback.
+Browser tests require an already provisioned approved executable; none is downloaded
+by these commands. Discovery (`-- --list`) is not browser execution. Component tests
+render actual synthetic engine output; a live-HTTP jsdom test verifies the full
+detector → persisted result → API → React → reviewed milestone flow. HTTP smoke
+independently exercises local backend/Vite transport, evidence and persistence. Generated test files stay inside
+ignored workspace scratch. Packaging is checked offline with a built/installed wheel;
+see the [delivery receipt](docs/planning/construction-events-review.md) for exact executed
+commands, counts, failures, environment restrictions and final audit results.
 
-## Dependencies and provisioning
+Use small Conventional Commits, explicitly reviewed paths and requirement IDs.
+Merge only authorized, verified work; preserve history and safe-delete only fully
+merged inactive branches. No push is performed automatically.
 
-Python 3.12+ and Node 22.12+ are required. `pyproject.toml` defines the engine and
-optional application/test extras. The engine runtime depends only on pinned `tzdata`;
-FastAPI/ORM/application modules never become engine dependencies. The engine wheel
-contains only `baufortschritt`; run the backend from repository source.
+## Data protection and security
 
-`requirements-dev.lock` pins the Python development dependency closure tested on
-Linux; it is not a cross-platform, hash-verified production lock. The unchanged
-`requirements.txt` is an existing research snapshot and is not the application
-installation contract. Frontend versions and integrity hashes are recorded in
-`frontend/package-lock.json`. Repository-local npm configuration disables lifecycle
-scripts, audit, funding and update notifications.
+Processing is local; no cloud AI, telemetry exporter, external storage or remote
+image-processing service is configured. Development/tests use only synthetic data.
+Private profiles/media/labels/results, dependency caches and generated diagnostics
+must not be tracked. Ignore rules complement review; they are not a confidentiality
+or access-control guarantee.
 
-Registry access requires explicit approval. Earlier foundation provisioning was
-approved; this UI refinement adds no dependencies and uses no registry or translation
-service. No system packages or browser binaries were installed.
-For separately approved future provisioning, see the
-[development workflow](docs/planning/development-workflow.md). Runtime HTTP stays
-on loopback; external storage, telemetry exporters, CDNs and cloud processing are
-not configured.
+Local event access requires configured project/camera/source/archive roots and
+registered image IDs with integrity checks. Host/peer/Origin checks and explicit
+write headers limit loopback operation. Do not expose either service on a LAN,
+reverse proxy or tunnel. There is no authenticated reviewer identity, enterprise
+project authorization, retention enforcement or certified backup/recovery. Real
+multi-user deployment must wait for company-approved security and operations.
+No claim of complete security, GDPR compliance or production readiness is made.
 
-## Documents and structure
+## Limitations
 
-| Document | Purpose |
-| --- | --- |
-| [Functional requirements](docs/requirements/functional.md) | Stable IDs, measurable criteria and delivery stages |
-| [Non-functional requirements](docs/requirements/non-functional.md) | Confidentiality, deployment, access control and operational gates |
-| [Frontend requirements](docs/requirements/frontend.md) | Scaffold acceptance and future calendar-based Bildvergleich |
-| [System architecture](docs/architecture/system.md) | Dependency direction, settings and future jobs |
-| [Dataset/storage](docs/architecture/dataset-storage.md) | Provenance, precision, collisions, DST and immutable publication |
-| [Source inventory](docs/architecture/source-inventory.md) | Registration identity, duplicates, metadata, mutation policy and native boundaries |
-| [Video ingestion](docs/architecture/video-ingestion.md) | Sequential decoder, frame/provenance, resources, cancellation and diagnostics |
-| [Camera profiles](docs/architecture/camera-profiles.md) | Schema compatibility, configurable regions/strategies and limits |
-| [Timestamp recognition](docs/architecture/timestamp-recognition.md) | Unverified OCR evidence and native/strategy contracts |
-| [Independent OCR validation](docs/user-guide/ocr-validation.md) | Exact user-operated local commands, CSV and metrics |
-| [ADRs](docs/decisions/README.md) | Nine decisions, approval status and documented amendments |
-| [Roadmap](docs/planning/roadmap.md) | Dataset pipeline priority and release gates |
-| [Workflow](docs/planning/development-workflow.md) | Local commands, provisioning, testing and reviewed Git commits |
-| [Research](docs/research/ocr-experiments.md) | Supplied pilot evidence and independent validation needs |
-| [Completion review](docs/planning/foundation-completion-review.md) | Severity-classified findings, evidence and remaining limits |
-| [UI refinement](docs/planning/ui-refinement-review.md) | Three-language preferences, themes, comparison controls and acceptance provenance |
-| [Foundation closure](docs/planning/foundation-closure.md) | Final polish, verified merge gates and non-blocking validation limits |
-| [Source inventory delivery](docs/planning/source-inventory-review.md) | Actual foundation merge/base, synthetic tests and feature delivery evidence |
-| [Inventory closure](docs/planning/source-inventory-closure.md) | Independently rerun source-inventory merge gates |
-| [Video ingestion delivery](docs/planning/video-ingestion-review.md) | Source merge/base receipt, native decoding evidence and limitations |
-| [Recognition delivery](docs/planning/timestamp-recognition-review.md) | Video closure/base receipt, synthetic OCR evidence and current limitations |
-| [Historical review](docs/planning/foundation-review.md) | Previous task snapshot before Git delivery became authorized |
-| [German help plan](docs/user-guide/README.md) | Planned employee-facing documentation |
+One camera sees only visible surfaces. Weather, illumination, occlusion, similar red
+objects and camera movement can invalidate the configured mast signal. Brightness
+alone does not establish visibility; negative color evidence needs explicit reviewed
+visibility and still remains provisional. UNKNOWN is never absence.
 
-```text
-frontend/              Local React shell, DE/EN/TR, semantic themes and frontend tests
-backend/               FastAPI application settings, REST schemas/services and tests
-src/baufortschritt/     Independent configuration, ingestion, OCR evidence and validation
-configs/profiles/      Synthetic camera profile; local profiles are ignored
-tests/                 Engine unit/integration tests and synthetic fixture guidance
-docs/                  Requirements, architecture, decisions, roadmap and reviews
-experiments/           Preserved research, not production imports or committed data
-reports/, results/     Existing ignored output directories
-```
+A first-visible mast is not parts delivery, installation start/completion,
+commissioning, operation or removal. Appearance intervals are not activity durations.
+Only explicit manual activity bounds create activity bars. No overall completion
+percentage, metric excavation volume or certified schedule is inferred. Detector
+accuracy and independent company-data utility remain unestablished. Current local
+JSON storage has documented bounds and single-operator recovery limits.
 
-## Security and development boundaries
+## Roadmap
 
-Use synthetic fixtures only. Do not inspect company media, BIM models, schedules or
-private information. Never commit secrets, original inputs or generated analysis
-outputs. No external processing/services or telemetry are authorized. Real deployment
-requires company IT approval, authentication, project authorization and recovery
-validation. Hosting, identity provider, storage and retention remain open decisions.
+1. Prepare construction-camera images and reliable available date mappings.
+2. Research visual observability and classical features on development samples.
+3. Evaluate the current crane observation/event diary/daily Ist slice independently.
+4. Investigate excavation/ground states, foundation/slabs, material stock, walls/
+   columns and storey visibility, implementing only methods supported by evidence.
+5. Consider small approved CPU pretrained local models only if classical methods fail.
+6. Add IFC assistance where useful, then Primavera P6 and evidence-linked Soll–Ist.
 
-Follow [AGENTS.md](AGENTS.md). Retained foundation reference: `chore/project-foundation`.
-The foundation reached main at `d27f11f`; source inventory was subsequently
-fast-forwarded to main at `06fb305`. Both completed branches are retained.
-Video ingestion was subsequently reviewed, corrected and fast-forwarded to main
-`0e314cb`; its completed branch is retained. Recognition closure then reached main
-at `f2294bb`. Current review branch: `feat/timestamp-validation`, created from that
-updated main. Do not merge validation, push or start dataset storage without approval.
+See the [roadmap](docs/planning/roadmap.md) and
+[research direction](docs/research/construction-information.md). These are directions,
+not implemented detectors or permission to start another feature.
 
-Language and appearance preferences survive reloads. Project/camera/date/hour intent
-is retained while navigating or switching preferences in the current session, not
-persisted across reloads. Native calendar popup presentation follows browser/OS
-capabilities; formatted selected values use the chosen application language.
-Native placeholders such as `mm/dd/yyyy` cannot be forced by an HTML date input's
-language hint. Visible summaries use day/month/year order in German/Turkish and
-the configured `en-US` month/day/year convention in English, with no timezone shift.
+## Documentation
 
-## Use the inventory engine
+- [Functional requirements](docs/requirements/functional.md), [frontend](docs/requirements/frontend.md), [non-functional](docs/requirements/non-functional.md)
+- [System architecture](docs/architecture/system.md), [construction events](docs/architecture/construction-events.md), [camera profiles](docs/architecture/camera-profiles.md)
+- [Source inventory](docs/architecture/source-inventory.md), [video ingestion](docs/architecture/video-ingestion.md)
+- [Timestamp recognition](docs/architecture/timestamp-recognition.md), [timestamp validation](docs/architecture/timestamp-validation.md), [OCR evaluation guide](docs/user-guide/ocr-validation.md)
+- [Proposed dataset storage](docs/architecture/dataset-storage.md), [ADRs](docs/decisions/README.md)
+- [Construction operator guide](docs/user-guide/construction-events.md), [German help plan](docs/user-guide/README.md)
+- [Workflow](docs/planning/development-workflow.md), [delivery and pre-push review](docs/planning/construction-events-review.md), [changelog](CHANGELOG.md)
 
-The public Python entry points are `SourceInventory`, `AuthorizedLocalSource`,
-`FfprobeInspector`/`FfprobeConfig` and `fingerprint_file` under
-`baufortschritt.ingestion`. Supply a validated CameraProfile and explicitly authorized
-project/camera/root association; there is no CLI or upload endpoint yet.
+## License and ownership
 
-Video inspection needs an approved local ffprobe executable (configurable name/path
-and timeout). No native-tool package is installed automatically. Missing values stay
-unknown; rates use Fraction and durations Decimal. Container-declared frame counts
-are never estimated or decoding-verified. Header-only inspection may leave dimensions
-unknown, including zero dimension sentinels. Source bytes are hashed before/after
-inspection and observable changes abort registration. The in-memory registry is not
-a persistent store, authorization layer, filesystem snapshot or native sandbox.
-
-Native integration tests generate tiny synthetic MP4/WebM files under ignored
-`.pytest_tmp/` when FFmpeg/ffprobe are already installed. No generated media is tracked.
-The HTTP smoke now reserves fresh loopback ports; normal development remains on
-8000/5173, with optional validated `BAUFORTSCHRITT_API_PORT` for the local Vite proxy.
-
-## Use sequential decoding
-
-`VideoIngestor.run(authorized_source, registration, consume_frame, ...)` delivers
-every decoded frame synchronously with a one-based ordinal and immutable packed
-RGB24 bytes. Use CancellationToken and on_progress callbacks without an application
-framework. Check the returned completed/cancelled/failed state before accepting
-provisional consumer side effects. PTS is media presentation time, never camera time.
-
-The optional `video` extra pins PyAV 16.0.1; base imports/inventory do not require
-it. The user approved its local binary-wheel provisioning for this task. No NumPy,
-GPU, additional system package or automatic download is needed at runtime.
-The native adapter preserves coded orientation and optional display-transform hints.
-Unknown totals stay unknown; EOF without a declared count warns that coverage is
-unverified. Limits are cooperative and do not establish a native sandbox or hard
-process RAM quota. See the specification for integrity, retry and diagnostic contracts.
-
-## Use timestamp evidence and independent evaluation
-
-`TimestampRecognizer.recognize(decoded_frame, schema2_profile)` returns independent
-unverified field evidence. RecognitionConsumer streams it into a caller-owned sink;
-its structured failures/cancellation remain explicit. The optional `ocr` extra pins
-already-installed NumPy/OpenCV Headless; no registry/system installation was performed.
-Local Tesseract/language data are separate approved prerequisites, never downloaded
-automatically. Schema-1 profiles still work for inventory/decoding without OCR.
-
-The first recognition precision is hour only, with date and optional weekday evidence.
-Whole-hour capture cadences such as 60 or 120 minutes are configurable; finer/misaligned
-cadences explicitly fail. Date/hour candidates never become exact capture instants.
-TSV confidence and agreement between PSM 8/13 are not independent verification.
-
-For a local synthetic or separately user-authorized image corpus:
-
-```bash
-PYTHONPATH=src .venv/bin/python -m baufortschritt.timestamps.benchmark \
-  --input-root <authorized-image-directory> \
-  --profile configs/profiles/camera.local.toml \
-  --ground-truth <independently-labeled.csv> \
-  --output <new-local-report-directory> --exhaustive
-```
-
-Replace placeholders yourself; they are not shell-ready literal paths. Follow the
-[independent validation guide](docs/user-guide/ocr-validation.md) for executable
-private-path prompts and exact CSV/metric interpretation. Ground truth only scores
-already generated candidates and optional validation decisions. Recognition-only
-runs report recovery; opt-in policy runs add separate acceptance/error/review counts. The coding
-agent does not need, and must not receive, private inputs or labels.
-
-## Timestamp validation
-
-Recognition closure was reviewed and locally fast-forwarded into main at `f2294bb`
-from `0e314cb`; the recognition branch remains available. Validation is developed
-separately on `feat/timestamp-validation` from that exact base and is not merged.
-
-```python
-from baufortschritt.timestamps.validation import (
-    ExpectedSource, TimestampValidator, load_validation_policy,
-)
-policy = load_validation_policy(policy_path)
-validator = TimestampValidator(profile, policy, ExpectedSource.from_registration(registration))
-decision = validator.validate(recognition_evidence)
-```
-
-The committed [synthetic policy](configs/profiles/synthetic-validation.toml) defaults
-to review. [Validation architecture](docs/architecture/timestamp-validation.md) defines
-states, reason codes, provisional policy limits, chronology, slots and manual actions.
-The [Fedora/Fish evaluation guide](docs/user-guide/ocr-validation.md) provides exact
-local commands and separate OCR-recovery/policy/event metrics. Ground truth never
-enters runtime decisions. See [delivery evidence](docs/planning/timestamp-validation-review.md)
-for current executed checks and limitations. The next suggested branch is
-`feat/dataset-storage`, requiring separate authorization; no storage feature is started.
+No distribution license has been approved in this repository. No open-source license
+is granted or added by this implementation. Ownership, publication destination and
+any public distribution require the user's and company's approval. Successful tests
+and a clean Git status do not authorize publication.

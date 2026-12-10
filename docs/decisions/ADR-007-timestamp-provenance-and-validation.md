@@ -36,3 +36,13 @@ IANA slot ambiguity, explicit human correction history and bounded temporal chec
 ADR-010 documents the proposed experimental consistency policy and its valid-wrong
 hour limitation. No empirical OCR threshold or production publication policy has
 been accepted; original recognition evidence remains unverified.
+
+
+## Construction-information direction amendment (2026-12-10)
+
+[ADR-011](ADR-011-local-construction-event-slice.md) adds an existing-archive visual
+observation/event slice. Comprehensive storage and full timestamp recognition are
+not prerequisites for daily construction information. Reviewed date-only mappings
+and reliable optional hour/exact supplied times retain their provenance. The original
+requirements/limits of this ADR remain; no OCR ground-truth or deployment claim is
+inferred and no existing profile hash is changed.

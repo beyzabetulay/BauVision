@@ -4,7 +4,7 @@ These are product requirements, not claims of implemented behavior. IDs are stab
 never reuse a retired ID. Acceptance criteria are release gates verified using
 synthetic fixtures before approved company validation. Stages: F = foundation,
 D = dataset pipeline, A = application, C = comparison, V = visual analysis,
-I = BIM/schedule integration. FR-PRJ-003/004 and FR-APP-001/005 have partial
+I = BIM/schedule integration, E = construction events. FR-PRJ-003/004 and FR-APP-001/005 have partial
 foundation implementations; FE-SCF IDs describe the local shell's narrower scope.
 Frontend details use additional FE IDs in [frontend.md](frontend.md).
 
@@ -150,7 +150,13 @@ OCR/validation remain optional supporting evidence, not a prerequisite for daily
 ## Traceability and completion
 
 Future changes cite the relevant IDs in tests and review descriptions. Meeting the
-foundation gate does not satisfy D/A/C/V/I acceptance. No accuracy or performance
+foundation gate does not satisfy D/A/C/V/I/E acceptance. No accuracy or performance
 threshold lacking an approved validation dataset is considered passed. Operational
 and release gates are in [non-functional.md](non-functional.md); stage exit criteria
 are in the [roadmap](../planning/roadmap.md).
+
+
+Construction-event evidence is mapped in the [delivery review](../planning/construction-events-review.md).
+FR-EVT has synthetic engine/API/component/HTTP evidence; blocked browser execution,
+independent company evaluation and production gates remain explicit. This implements
+partial FR-ANA/INT capabilities without claiming those broader release criteria.

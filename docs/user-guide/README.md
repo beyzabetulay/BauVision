@@ -4,7 +4,7 @@ Technical specifications remain in English. Employee-facing help will be written
 in German and reviewed with construction/project managers before application release.
 German, English and Turkish UI translations are mandatory for every feature; help
 translation scope needs product review.
-This file is a plan, not instructions for features that already exist.
+This file plans employee help. The implemented operator workflow is in [Construction events — Fedora/Fish](construction-events.md); OCR supporting evaluation remains in [OCR validation](ocr-validation.md).
 
 | Planned German topic | Required content |
 | --- | --- |
@@ -23,3 +23,9 @@ Use plain German terms and examples made exclusively from synthetic data. Missin
 12:00 captures must be described as missing, and selected alternatives explicitly
 labeled. Do not imply that hourly slots are exact capture instants or that one
 camera establishes reliable excavation volumes or complete project progress.
+
+
+Implemented help coverage: Bautagebuch filters, image evidence, daily unknown/conflict
+counts, optional hour precision, manual records/reviews, daily Ist milestones versus
+uncertainty intervals, and explicit unavailable Soll. The current UI provides DE/EN/TR;
+full reviewed German employee onboarding and accessibility acceptance remain planned.

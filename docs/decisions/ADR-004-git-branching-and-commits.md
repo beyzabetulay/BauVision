@@ -27,3 +27,12 @@ and [execution record](../planning/foundation-review.md).
 Alternatives: direct ongoing feature work on main, long-lived environment branches,
 automatic merges (do not meet the requested review workflow).
 Traceability: NFR-SEC-001, NFR-MNT-001, NFR-TST-001.
+
+
+## Authorized consolidation amendment (2026-12-10)
+
+The current task explicitly authorizes reviewed local integration, followed by
+safe deletion of fully merged inactive local branches when no worktree depends on
+them. Commit history and unique work must remain. Use `git branch -d`, never force
+deletion or history rewriting. Final main must pass regression/smoke and be clean.
+The user alone reviews and pushes to an approved destination; no remote is changed.

@@ -1,4 +1,4 @@
-"""Local development scaffold. No authentication or real project data is served."""
+"""Local application with synthetic defaults and explicit loopback operator access."""
 
 from collections.abc import Awaitable, Callable
 

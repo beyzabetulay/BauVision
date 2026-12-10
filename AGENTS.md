@@ -54,11 +54,11 @@ accuracy. Windows commands and remaining portability checks belong in the workfl
 ## Git and review
 
 Inspect branch, status, staged changes and history before modifying Git state.
-Use `main` for stable tested code. Retain `chore/project-foundation` and
-`feat/source-inventory` and `feat/video-ingestion` and `feat/timestamp-recognition` references. Recognition
-closure reached main at `f2294bb`; timestamp validation is developed on
-`feat/timestamp-validation` from that verified updated main. Future branches/merges require explicit
-task authorization. Preserve initial commits.
+Use `main` for stable tested code. Completed relevant branches may be integrated
+only with current explicit authorization after review and passing checks. Safe-delete
+inactive local branches only when their tips are fully reachable from main and no
+worktree depends on them; use `git branch -d`, never force deletion. Preserve all
+commits and unique work. Future feature branches/merges require task authorization.
 If the named branch exists, inspect it instead of creating a duplicate.
 Use Conventional Commits with English messages. Stage explicit reviewed paths;
 never use `git add .`. Inspect `git diff --cached` and run
@@ -92,13 +92,24 @@ ADRs consistent with actual implementation. Unconfirmed decisions are Proposed.
 Implementation plans and proposed acceptance targets are not proof of completion.
 
 Work in small reviewable steps and follow the current user's authorized milestones.
-A roadmap is not permission to start another feature. Configurable timestamp
-recognition may be developed when explicitly authorized; it does not authorize
-timestamp selection/verification, temporal correction, permanent datasets, database
-infrastructure or unrelated image-analysis work.
-Use only synthetic catalogs in the unauthenticated scaffold. Authentication and project authorization
-must precede real multi-user deployment. Do not infer metric excavation volumes or
-complete progress from one camera without independent supporting evidence.
+The primary objective is useful construction observations, an evidence-linked event
+diary and a daily observed timeline, eventually compared with Primavera Soll.
+OCR/validation are supporting infrastructure; no further calibration campaign or
+comprehensive dataset redesign is implied. A roadmap is not authorization.
+Only the configured crane-mast detector is automatic today; other event categories
+are explicitly manual or future research, never fake automated results.
+Default operation stays synthetic. Explicit operator TOML may authorize private
+existing-image roots for user-operated loopback-only analysis/evidence; this never
+expands agent access. No browser filesystem paths, anonymous network service,
+cloud processing or model downloads. Authentication/project authorization precede
+real multi-user deployment. Do not infer completion percentages or metric volumes.
+Preserve reviewed day-only dates and optional reliable hour/exact evidence; never
+infer capture dates from PTS/ordinal/FPS or invent midnight. Hour buckets are not
+exact instants. UNKNOWN is not ABSENT, repeat frames are not independent support,
+appearance intervals are not activity durations, and original automatic observations
+survive human verification/correction/rejection. Only explicit manual activity bounds
+form duration bars. Use reviewed visibility for negative mast evidence; brightness
+alone is insufficient. New detectors require research and separate authorization.
 
 Treat the comparison page as a controlled UI scaffold until dataset retrieval is
 implemented. Hour options are unverified reference slots; empty image placeholders
@@ -111,7 +122,7 @@ runtime support for external authorized paths does not expand agent access. Keep
 content hashes, registration IDs and private locations separate. Use the shared
 identifier validator, bounded reads, before/after consistency checks and sanitized
 error codes. ffprobe must use local protocols, argument arrays, timeouts and disabled
-stream-info decoding heuristics. Archives are hash-only until separately authorized.
+stream-info decoding heuristics. Inventory archives remain hash-only; the construction-event adapter reads explicitly authorized existing PNG/JPEG directories and CSV indexes, not compressed archive extraction.
 No raw filenames/absolute source paths in public records/general logs.
 
 Video ingestion uses the optional reviewed PyAV dependency through SequentialDecoder;
@@ -127,8 +138,8 @@ themes. Decoder and consumer time budgets are distinct; expensive synchronous OC
 must not inherit a default overall decoder timeout. Overall deadlines are explicit.
 
 Recognition requires schema-2 camera profiles; schema 1 remains valid without OCR
-and retains its canonical profile hashes. Only whole-hour precision/cadence is currently
-supported. Date/hour/optional weekday evidence remains independent; never pad a single
+and retains its canonical profile hashes. Only whole-hour precision/cadence is supported by OCR recognition/validation;
+construction observations separately retain day-only or reliable supplied exact time. Date/hour/optional weekday evidence remains independent; never pad a single
 hour digit, infer date from PTS or insert missing minutes/seconds. Preserve raw TSV/text,
 normalization, every attempt/conflict, ROI/strategy/tool/profile/frame provenance and
 unverified candidate status. PSM agreement/confidence is not independent validation.
@@ -136,8 +147,22 @@ Use the existing OpenCV Headless variant through the optional OCR extra, immutab
 small crops and bounded local Tesseract pipes. Do not add a duplicate OpenCV install.
 Ground truth is evaluation-only and must never reach candidate generation. Private
 validation is user-operated; do not request/access their files/labels/paths. Reports
-are sensitive local diagnostics, not tracked data or production accuracy. Do not merge
-`feat/timestamp-validation` or start `feat/dataset-storage` without explicit authorization.
+are sensitive local diagnostics, not tracked data or production accuracy. Timestamp validation has been integrated after review. Do not start another OCR,
+detector or dataset-storage feature without explicit authorization.
 Validation is review-first; provisional consistency acceptance is not independently
 verified OCR accuracy. Preserve decision/correction history, pinned IANA ambiguity
 and bounded explicitly ordered temporal context. No runtime ground-truth inputs.
+
+## Local event workflow
+
+Use `python -m baufortschritt.events.cli` with existing authorized images, separate
+reviewed operational date mappings and ignored `configs/events/*.local.toml`.
+Evaluation labels are not automatic operational verification. Keep result/cache/
+diagnostic files ignored and local; preserve archive masters. Atomic exclusive
+snapshots and append-only review revisions do not establish production durability
+or authenticated reviewer identity. Report actual requested/processed/execution/
+cache/skipped counts and duration, never accuracy without independent truth.
+All five legacy research originals remain unchanged and exactly excluded locally;
+see `docs/research/legacy-artifacts.md`. Never broadly ignore source directories.
+After a current user-authorized final merge, verify main, then safe-delete only fully
+merged inactive branches. No push, remote changes or new feature after delivery.

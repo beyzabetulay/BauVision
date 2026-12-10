@@ -11,8 +11,8 @@ Camera profiles belong in `configs/profiles`; application mode belongs in
 `backend/app/config.py`; local server/proxy settings belong in Vite configuration;
 future deployment credentials/identity/storage require company IT decisions.
 `.env.example` documents shell exports and is not loaded automatically. The local
-backend accepts `BAUFORTSCHRITT_ENV=development` or `test` and always serves synthetic
-metadata. It rejects production mode. Authentication/authorization are not implemented.
+backend accepts `BAUFORTSCHRITT_ENV=development` or `test` with synthetic defaults. Explicit local-operator TOML can bind authorized existing
+images/results through a loopback-only workflow; see the [construction guide](../user-guide/construction-events.md). It rejects production mode. Authentication/authorization are not implemented.
 
 ## Provisioning after explicit registry approval
 
@@ -117,7 +117,7 @@ npm run build
 npm run test:e2e -- --list
 ```
 
-The Playwright spec launches local backend/Vite servers and exercises real REST,
+The Playwright specs launch local backend/Vite servers and exercises real REST,
 navigation and language persistence when a browser is available. Discovery alone
 runs no browser. Browser binaries/system dependencies were not installed by this
 task; request separate approval before downloading one into a repository-local
@@ -129,8 +129,9 @@ as end-to-end execution or analysis accuracy.
 ## Local Git delivery
 
 Inspect status, history, branches and staged diffs before changing state. Main holds
-stable tested code and the initial exclusion baseline; retain `chore/project-foundation`
-for reference, then use short-lived feature/fix branches. Inspect an existing
+stable tested code and all integrated history. Use short-lived feature branches,
+then safe-delete fully merged inactive refs only with current task authorization
+and after checking worktree dependencies; preserve every unique commit. Inspect an existing
 branch instead of overwriting it. The initial inspection found an unborn main and
 staged ignore rules; the baseline was committed before creating the foundation branch.
 
@@ -162,15 +163,29 @@ Update README/changelog, requirements and ADRs with changes. Distinguish impleme
 validation from future timestamp/OCR/storage/auth requirements. Preserve uncertainty
 and provenance; never infer missing time or substitute a different noon image.
 
-Foundation reached main at `d27f11f`; source inventory reached `06fb305` and corrected
-video ingestion reached `0e314cb` through explicit local fast-forward authorization.
-Completed branches remain available. Recognition closure was locally fast-forwarded
-to main `f2294bb`; `feat/timestamp-validation` starts from that verified base and
-remains unmerged. Its [review receipt](timestamp-validation-review.md) records exact
-commands and synthetic evidence. Independent company evaluation, browser execution
-and Windows validation remain separate outstanding gates. Next recommended scope is
-`feat/dataset-storage` after separate authorization; do not start storage, analysis,
-database, authentication or deployment automatically.
+Foundation/inventory/ingestion/recognition history remains intact. Timestamp
+validation was reviewed and fast-forwarded from main `f2294bb` to `c3c1765` during
+construction-event consolidation. The new feature starts from that verified base.
+The [event delivery review](construction-events-review.md) records current checks,
+commits, local merges/branch cleanup and audit. Earlier milestone receipts remain
+historical. The current task authorizes a reviewed local event merge and safe branch
+deletion; future features/merges still need authorization. No remote/push is performed.
+
+The focus is useful construction observations and daily Ist, not further OCR tuning
+or mandatory comprehensive dataset storage. Follow the [research roadmap](roadmap.md).
+The event CLI and private `configs/events/*.local.toml` require no source changes.
+Pillow 13.0.0 was already available and is declared in the optional events extra;
+NumPy/OpenCV Headless are reused. No dependency/model/browser download was performed.
+
+The HTTP smoke now generates a tiny actual synthetic event archive, checks the
+Vite API proxy, registered evidence and persisted review as well as health/catalog.
+Frontend component tests generate real engine results through the project Python
+interpreter; a separate live-HTTP jsdom case launches a synthetic loopback backend
+and verifies detector-to-API-to-React rendering and persisted review. Restricted sandboxes can block subprocess pipes/threadpool wakeups or
+loopback sockets; request narrow command authorization and report actual outcomes.
+Browser specs generate a separate synthetic run via `backend.tests.serve_e2e`; a
+browser executable remains a separate approved prerequisite. Tests never inspect
+private operator profiles or archives. All scratch stays ignored in the workspace.
 
 For user-operated local labeling and policy evaluation in Fedora/Fish, follow the
 [OCR and validation guide](../user-guide/ocr-validation.md). On a separately approved

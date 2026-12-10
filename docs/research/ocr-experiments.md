@@ -74,3 +74,12 @@ failure handling, not independent company reliability. See the
 [user-operated validation](../user-guide/ocr-validation.md). Multi-month/nighttime
 company validation remains incomplete. Traceability:
 FR-ING-004/005/009/010, FR-DAT-003, ADR-006/007.
+
+
+## Current priority
+
+This historical OCR evidence remains supporting documentation. The current product
+priority is [construction information](construction-information.md), using available
+reviewed day-only/optional-hour mappings without another OCR calibration campaign.
+The unchanged legacy originals now have exact local exclusions as documented in
+[legacy artifacts](legacy-artifacts.md); none of their pilot labels is published.

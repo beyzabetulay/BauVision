@@ -1,5 +1,8 @@
 # Source inventory delivery and foundation merge receipt
 
+> Historical milestone receipt. Branch/status statements describe that delivery.
+> Current integration and safe branch cleanup are recorded in [construction-event review](construction-events-review.md).
+
 Historical delivery snapshot at `c4b5f57`, before source-inventory closure. Its
 then-unmerged/next-branch statements are historical; see the independent
 [closure review](source-inventory-closure.md) and [video delivery](video-ingestion-review.md)

@@ -150,3 +150,12 @@ benchmark optionally accepts `--validation-policy` for separate post-decision sc
 without it, recognition-only behavior and null automatic accuracy remain compatible.
 Company multi-month/nighttime evaluation and production acceptance remain open. No
 missing-time filling, temporal correction or dataset publication is implemented.
+
+
+## Construction-observation integration boundary
+
+This module is supporting infrastructure, not a mandatory prerequisite for visual
+construction analysis. The [event archive adapter](construction-events.md) accepts
+explicitly reviewed day-only/optional-hour/exact mappings without invoking OCR.
+No OCR tuning, new weekday requirement or inferred camera time is introduced. Its
+exact manually supplied minutes/seconds are outside this module's hour-only policy.

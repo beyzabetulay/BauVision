@@ -1,48 +1,62 @@
-# Development roadmap
+# Construction-information roadmap
 
-Milestones are ordered acceptance gates, not delivery-date promises. Do not start a
-later milestone automatically. Every implementation branch cites requirements and
-uses synthetic fixtures before separately approved company validation.
+Milestones are ordered research/product gates, not delivery-date promises or
+permission to start another feature. The primary objective is useful camera-based
+construction information, a Bauereignisprotokoll and a daily observed schedule, then
+future evidence-linked Primavera Soll–Ist comparison. OCR is supporting infrastructure.
 
-| Milestone | Scope and requirement traceability | Exit gate |
+## Completed supporting work
+
+Foundation, source inventory, sequential video ingestion, configurable timestamp
+recognition and conservative timestamp validation are integrated into main.
+FR-INV/VID/OCR/VAL IDs retain their meaning and evidence; independent company OCR
+accuracy, native hard isolation, browser and Windows gates are not thereby completed.
+The construction-event slice (FR-EVT-001–009) adds existing images, the configured
+crane detector, temporal candidates, daily summaries, local results and the diary/
+daily timeline. Its synthetic verification is recorded in the
+[delivery review](construction-events-review.md); general reliability remains open.
+
+## Primary research and product sequence
+
+| Step | Scope | Evidence needed before claiming dependable use |
 | --- | --- | --- |
-| F: project foundation | Validated engine, local shell, DE/EN/TR, Light/Dark/System, comparison intent and documented boundaries | Closed by user-authorized local fast-forward to main `d27f11f`; browser/Windows/production-readiness gates remain open. |
-| D1: source inventory | FR-INV-001–003; partial FR-ING-001/002/008 | Closed after independent review and authorized local fast-forward to main `06fb305`; archive member ingestion remains planned. |
-| D1b: sequential video ingestion | FR-VID-001–005; partial FR-ING-001/003/008/011 | Closed after independent review/time-budget correction and authorized fast-forward to main `0e314cb`. |
-| D2a: configurable recognition | FR-OCR-001–005; partial FR-ING-004/009 | Closed after review and authorized local fast-forward to main `f2294bb`; independent date/hour/weekday evidence, local Tesseract and label-isolated diagnostics. No production-accuracy claim. |
-| D2: timestamp evidence and review records | FR-VAL-001–008; partial FR-ING-005/007/009/010/011, FR-DAT-003 | Implemented on unmerged `feat/timestamp-validation` from `f2294bb`: review-first policy, bounded chronology, IANA/DST, manual history, streaming and independent evaluation tools. Company evaluation/policy approval remains open. |
-| D3: reusable master dataset | FR-ING-006/007/011, FR-PRJ-005, FR-DAT-001–009 | Immutable publication, duplicate/collision handling, explicit gaps, manifests, daily/weekly references, repeat-run equivalence, cancellation/disk-full/concurrency integrity tests. This completes the first product milestone. |
-| A: secure employee application | FR-PRJ-001/002, FR-APP-001/005/006, FE-NAV, FE-THM, NFR-AUTH/ISO/I18N | FastAPI/React/PostgreSQL foundation, mandatory German/English/Turkish resources and reusable Light/Dark/System preferences, authorized project/camera/import/archive/review/report flows. Authentication and project policy tested before real multi-user access. |
-| C: Bildvergleich | FR-APP-002/003/004, FE-CMP-001–007 | Independent calendars/hours, actual stored images, noon-missing alternatives, verified availability, synchronized zoom/slider and accessibility checks using Vitest/Playwright. |
-| V: validated visual analysis | FR-ANA-001–006, FE-CMP-008 | Quality, registration, illumination, ROI and persistent change evaluated on independent labeled data with approved numerical metrics; limitations visible in reports. |
-| I: BIM and schedule evidence | FR-INT-001–004 | Synthetic IFC and approved P6-export contracts, coordinate/calendar semantics, traceable Soll–Ist Gantt, explicit unknowns and validated interpretation. |
-| O: operational release gate | NFR-DEP/AUTH/BCK/PER/FILE/UX/WIN | IT-approved infrastructure/identity, measured capacity and recovery targets, successful restore/security/Windows/accessibility acceptance. No real deployment before these gates. |
+| 1 | Camera data preparation: reuse existing archives and reviewed available dates | Provenance, safe references, explicit unknown precision; no re-extraction requirement |
+| 2 | Visual observability research | Independent human descriptions of what one camera can actually show |
+| 3 | Classical image-processing experiments | Separate construction changes from weather/lighting/sky/vegetation/player overlays |
+| 4 | Construction observations | Evaluate configured crane mast method across diverse held-out conditions; FR-EVT-001/002/003 |
+| 5 | Temporal event candidates | Group repeated captures, persistence, uncertain boundaries and gaps; FR-EVT-004 |
+| 6 | Construction diary | Useful evidence-linked daily/operator review workflow; FR-EVT-005/006/007/008/009 |
+| 7 | Daily observed timeline | Dates, intervals, manual milestones/spans and unavailable Soll, without activity-completion claims; partial FR-INT-003 |
+| 8 | Additional detectors | Excavation/ground state, foundation/slabs, stock, walls/columns, storeys; one evidence-backed method at a time |
+| 9 | Optional small local pretrained models | Only if classical methods are insufficient, with licensing/company/resource approval; no training/fine-tuning |
+| 10 | IFC-assisted analysis where appropriate | Coordinate/unit/visibility evidence; FR-INT-001 |
+| 11 | Primavera P6 integration | Approved exchange format, calendar/revision/activity mapping; FR-INT-002 |
+| 12 | Evidence-linked Soll–Ist | Planned versus observed and unknown, without automatic completion equivalence; FR-INT-003/004 |
 
-## Recommended next branch
+## Deferred supporting infrastructure
 
-After validation review and separate authorization: `feat/dataset-storage`.
-Implement the permanent timestamped master-image store, scoped manifests, source/frame/
-slot identities, exclusive collision-safe writes, integrity/repeat-run/cancellation
-semantics and publication gates around approved validation decisions. Keep unresolved
-or provisional decisions out of real publication. Daily/weekly sampling, deduplication
-algorithms, actual retrieval APIs and other roadmap features need their own explicit
-scope approval. No next branch or storage work is started by validation delivery.
+The comprehensive immutable master-dataset design (FR-DAT-001–009, ADR-003) is
+**Proposed and deferred as a prerequisite**, not deleted or renumbered. A complete
+storage redesign, deduplication, sampling subsystem or timestamp optimization campaign
+is not necessary to use the current existing archive slice. Evolve only the concrete
+storage/index needs demonstrated by research; do not automatically start
+`feat/dataset-storage` or another detector branch.
 
-## Decisions requiring owners
+Bildvergleich remains a controlled selection scaffold; actual comparison retrieval,
+registration, illumination normalization and quantitative change interpretation
+(FR-APP-002/003/004, FR-ANA-001–006, FE-CMP) are future independent work. The new event
+image-evidence endpoint does not claim completion of those requirements.
 
-| Decision | Owner to confirm | Needed before |
-| --- | --- | --- |
-| Manifest schema, frame grouping, supported archive formats and evidence policy | Engineering/product | D1/D2 |
-| Camera operating windows, cadence, timezone rules and review responsibility | Product/project operations | D2/D3 |
-| Independent OCR validation set, labeling protocol and acceptance thresholds | Engineering/domain reviewers | D2 automatic promotion |
-| Storage platform, path rules, quotas, native-tool versions and reproducible provisioning | Engineering/IT | D3/production |
-| User roles, project permissions, identity provider and session policy | IT/security/product | A and real multi-user use |
-| Hosting, network controls, backups, RPO/RTO, retention and operational ownership | IT/data owners | O |
-| Performance envelope and job responsiveness targets | Engineering/operations | D3/A |
-| Accessible UI validation, Turkish translations and German help review | Product/employees | C/O |
-| CV validation metrics, calibration and evidence for quantitative claims | Engineering/domain specialists | V/I |
-| Approved Primavera P6 exchange format and IFC coordinate conventions | Planning/BIM teams | I |
+Authentication, project authorization, company infrastructure, native isolation,
+retention, backup/restore, performance envelope and independent accessibility/Windows
+validation remain release gates under NFR-AUTH/ISO/DEP/FILE/BCK/PER/UX/WIN. Local
+operator access is explicitly loopback-only, not a shortcut to real multi-user service.
 
-No reliable metric excavation volume or whole-project completion is inferred from
-a single uncalibrated camera. Schedule completion needs linked, validated evidence.
-Unknowns remain visible rather than being converted to progress percentages.
+## Next research recommendation
+
+Prepare independently described examples of excavation/visible ground changes,
+foundation/slab appearance, material-stock changes, wall/column visibility and storey
+silhouette transitions. First establish observability, ROI and visibility rules;
+compare simple color/texture/edge/geometry features, then temporal persistence.
+Keep development and untouched evaluation groups separate. No detector implementation
+or model acquisition starts without another explicit task.

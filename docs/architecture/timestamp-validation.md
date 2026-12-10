@@ -160,3 +160,12 @@ See the [independent evaluation guide](../user-guide/ocr-validation.md). The ben
 scores standalone frame policy separately; still-image CSV order and manual grouping
 labels never become runtime temporal evidence. Sequence behavior has separate
 synthetic unit/native video integration evidence.
+
+
+## Construction-observation integration boundary
+
+This module is supporting infrastructure, not a mandatory prerequisite for visual
+construction analysis. The [event archive adapter](construction-events.md) accepts
+explicitly reviewed day-only/optional-hour/exact mappings without invoking OCR.
+No OCR tuning, new weekday requirement or inferred camera time is introduced. Its
+exact manually supplied minutes/seconds are outside this module's hour-only policy.

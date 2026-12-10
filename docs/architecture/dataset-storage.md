@@ -2,7 +2,12 @@
 
 Status: **Proposed** (ADR-003). This specification defines implementation acceptance
 targets for FR-ING-003–010 and FR-DAT-001–009; it is not implemented in the foundation.
-Schema version 1 below needs review before pipeline work.
+Schema version 1 below needs review before comprehensive dataset pipeline work.
+The construction-event slice reuses an existing image directory with a small local
+result/cache store; it does not implement this master dataset. Day-only reviewed
+observations and optional reliable exact times are supported without requiring hour
+OCR. See [construction events](construction-events.md) and ADR-011. This specification
+is retained as a deferred design, not the next mandatory product prerequisite.
 
 ## Invariants
 

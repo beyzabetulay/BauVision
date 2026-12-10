@@ -1,5 +1,8 @@
 # Timestamp recognition delivery review
 
+> Historical milestone receipt. Branch/status statements describe that delivery.
+> Current integration and safe branch cleanup are recorded in [construction-event review](construction-events-review.md).
+
 Historical recognition delivery evidence follows; the authorized closure and merge
 receipt on 2026-12-10 is recorded below and in
 [timestamp validation review](timestamp-validation-review.md). Recognition is now
