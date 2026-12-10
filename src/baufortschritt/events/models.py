@@ -7,6 +7,8 @@ import hashlib
 import json
 
 from baufortschritt.timestamps.validation.slots import camera_zone
+from baufortschritt.core.config import _validate_timezone
+from baufortschritt.core.identifiers import validate_identifier
 
 
 class EventError(ValueError):
@@ -65,10 +67,13 @@ class ObservationTime:
 
     def __post_init__(self):
         try:
+            _validate_timezone(self.timezone)
             zone = camera_zone(self.timezone)
         except (OSError, ValueError, TypeError):
             raise EventError('invalid_timezone') from None
-        calendar_day(self.day)
+        object.__setattr__(self, 'day', calendar_day(self.day))
+        if self.review_reference is not None:
+            validate_identifier(self.review_reference)
         if self.hour is not None and (type(self.hour) is not int or not 0 <= self.hour <= 23 or self.day is None):
             raise EventError('invalid_observation_hour')
         if self.day is not None and (self.origin not in {'reviewed_mapping', 'reviewed_exact'} or not self.review_reference):
