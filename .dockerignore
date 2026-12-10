@@ -1,0 +1,19 @@
+# Deny by default: only production engine/application code and build metadata.
+**
+!pyproject.toml
+!requirements-runtime.lock
+!README.md
+!src/
+!src/baufortschritt/
+!src/baufortschritt/**/
+!src/baufortschritt/**/*.py
+!backend/
+!backend/__init__.py
+!backend/container.py
+!backend/app/
+!backend/app/**/
+!backend/app/**/*.py
+# Defense in depth for generated/native artifacts in source directories.
+**/__pycache__/**
+**/*.local.*
+**/.env*
