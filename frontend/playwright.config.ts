@@ -12,7 +12,7 @@ export default defineConfig({
   outputDir: './test-results',
   use: { baseURL: 'http://127.0.0.1:5173', headless: true },
   webServer: [
-    { command: `"${python}" -m backend.tests.serve_e2e --output "${demo}"`, cwd: root, url: 'http://127.0.0.1:8000/api/v1/health', reuseExistingServer: false, env: { PYTHONPATH: source, BAUFORTSCHRITT_ENV: 'test' } },
+    { command: `"${python}" -m backend.tests.serve_e2e --output "${demo}"`, cwd: root, url: 'http://127.0.0.1:8000/api/v1/health', reuseExistingServer: false, env: { PYTHONPATH: source, BAUFORTSCHRITT_ENV: 'test', BAUFORTSCHRITT_LOCAL_CONFIG: '' } },
     { command: 'npm run dev', url: 'http://127.0.0.1:5173', reuseExistingServer: false },
   ],
 });
