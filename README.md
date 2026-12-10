@@ -20,6 +20,8 @@ and evaluation. CPU-first local operation targets ordinary workstations around
 **Implemented:** reusable ingestion/timestamp engines and an existing-image archive →
 crane observations → temporal candidates → daily summaries → local persistence →
 FastAPI → Bautagebuch/daily Ist-Gantt vertical slice, exercised with synthetic data.
+Local Docker Compose runs the same application with persistent demo results and
+operator reviews; it does not establish production authorization or detector accuracy.
 
 **Experimental:** camera-specific HSV crane classification, visibility checks,
 negative evidence and persistence parameters. Automatic events always require review.
@@ -65,6 +67,8 @@ from browser execution. This is not a production-ready anonymous network service
   compact theme control and persisted language/appearance preferences.
 - Existing Bildvergleich selection scaffold preserved. Its image retrieval, verified
   availability, zoom and slider remain planned; event evidence is a separate workflow.
+- Digest-pinned backend/static frontend containers, native FFmpeg/Tesseract, health
+  checks, persistent state and a loopback-only Compose entry point.
 
 ## Architecture
 
@@ -82,8 +86,8 @@ flowchart LR
 The framework-independent engine lives under `src/baufortschritt`; it imports no
 FastAPI, React, SQLAlchemy or application code. The backend reads precomputed results;
 it does not analyze images during page requests. The frontend receives registered
-IDs, never filesystem roots. No PostgreSQL, Redis, broker or new deployment stack is
-required for the current slice. The proposed comprehensive dataset design remains
+IDs, never filesystem roots. No PostgreSQL, Redis or broker is required. Optional
+Compose places Nginx in front of an internal-only backend. The proposed dataset design remains
 separate; existing master images are neither copied nor re-extracted.
 
 ## Repository structure
@@ -96,6 +100,9 @@ src/baufortschritt/
   events/                Archives, crane detector, temporal/daily analysis, local store, CLI
 backend/app/             FastAPI configuration, routes and services
 backend/tests/           ASGI tests and local HTTP/browser-server helpers
+backend/Dockerfile       Non-root Python/native runtime; backend/container.py initializes demo once
+compose.yaml             Local-only application services and persistent state volume
+compose.operator.example.yaml  Explicit operator bind-mount override template
 frontend/src/            React pages, REST clients, shared locales and themes
 frontend/tests/          Component tests and distinct browser specifications
 configs/profiles/        Synthetic camera/OCR/validation examples
@@ -111,7 +118,9 @@ outputs are deliberately outside the tracked repository structure.
 
 ## System requirements and installation
 
-Python 3.12+ and Node 22.12+ are required. Development uses the existing `.venv` and
+Non-Docker development requires Python 3.12+ and Node 22.12+. Docker bundles those
+runtimes and needs a local Docker Engine/Compose installation (verified with Compose
+v5.7.0). Development uses the existing `.venv` and
 frontend dependencies on Linux. `pyproject.toml` is the package dependency contract;
 `requirements-dev.lock` pins the reviewed Linux development closure. `frontend/package-lock.json`
 records npm versions/integrity. The original local `requirements.txt` is a historical
@@ -128,6 +137,34 @@ For a new approved environment, follow the exact project-local provisioning comm
 in [development workflow](docs/planning/development-workflow.md). Registry access
 needs explicit approval; do not install system packages or automatically download
 browsers/models. Windows needs its own environment and independent validation.
+
+## Docker quick start
+
+After approving public image/package acquisition, from the repository root:
+
+```bash
+docker compose up --build -d
+docker compose ps
+docker compose logs --tail=50
+docker compose down
+```
+
+Open **http://127.0.0.1:5173** while the services are running. Select Beispielprojekt A /
+Beispielkamera 1, then **Bautagebuch** or **Terminplan** for the actual synthetic
+crane event, image evidence and daily Ist-Gantt. The existing DE/EN/TR and themes apply.
+Nginx serves the compiled application and proxies `/api`; the backend has no host port.
+
+The named `baufortschritt_application-state` volume preserves generated synthetic
+images, results, feature cache and append-only reviews across restart/recreation and
+`docker compose down`. Startup generates the existing demo only once. Incomplete or
+corrupt state fails explicitly; it is not overwritten. Avoid `down --volumes` and
+volume pruning when preserving results. Rebuild/update with `docker compose up --build -d`.
+
+For private read-only source mounts, separate writable results, Fedora/Fish setup,
+permissions/SELinux, subnet conflicts, backup/recovery and troubleshooting, follow the
+[Docker operator guide](docs/user-guide/docker.md). Private data is never a build input.
+Containers remain a local single-operator workflow without authentication/TLS;
+company-approved multi-user production deployment remains outside this feature.
 
 ## Quick start — Fedora/Fish
 
@@ -165,6 +202,7 @@ output directories are never overwritten; choose a fresh name to repeat the demo
 The [executable operator guide](docs/user-guide/construction-events.md) covers existing
 archives, date adoption, private configuration, analysis, diagnostics, manual review
 and cache reuse. It uses Fish prompts and `micro`; no source-code changes are needed.
+The [Docker guide](docs/user-guide/docker.md) runs that same analysis CLI in the backend image.
 
 - `frame_index.csv`: `frame_id,filename,pts,time_base_num,time_base_den,pts_seconds,width,height`.
 - Operational dates: `image_ref,date,review_reference`, with optional hour, reliable
@@ -234,7 +272,8 @@ or access-control guarantee.
 Local event access requires configured project/camera/source/archive roots and
 registered image IDs with integrity checks. Host/peer/Origin checks and explicit
 write headers limit loopback operation. Do not expose either service on a LAN,
-reverse proxy or tunnel. There is no authenticated reviewer identity, enterprise
+external reverse proxy or tunnel. Compose explicitly trusts one internal Nginx peer;
+all host publication stays on loopback. There is no authenticated reviewer identity, enterprise
 project authorization, retention enforcement or certified backup/recovery. Real
 multi-user deployment must wait for company-approved security and operations.
 No claim of complete security, GDPR compliance or production readiness is made.
@@ -275,6 +314,7 @@ not implemented detectors or permission to start another feature.
 - [Timestamp recognition](docs/architecture/timestamp-recognition.md), [timestamp validation](docs/architecture/timestamp-validation.md), [OCR evaluation guide](docs/user-guide/ocr-validation.md)
 - [Proposed dataset storage](docs/architecture/dataset-storage.md), [ADRs](docs/decisions/README.md)
 - [Construction operator guide](docs/user-guide/construction-events.md), [German help plan](docs/user-guide/README.md)
+- [Docker operation and verification](docs/user-guide/docker.md)
 - [Workflow](docs/planning/development-workflow.md), [delivery and pre-push review](docs/planning/construction-events-review.md), [changelog](CHANGELOG.md)
 
 ## License and ownership

@@ -4,6 +4,18 @@ Changes follow Conventional Commits; Unreleased does not imply a deployed releas
 
 ## Unreleased
 
+### Local Docker Compose integration
+
+- Added digest-pinned multi-stage Python/native and React/Nginx images, narrow
+  reviewed-file build contexts, runtime dependency pins and health checks.
+- Added loopback frontend publication, internal-only backend, explicit single-proxy
+  trust, non-root/read-only services, limits and persistent demo/result/cache/reviews.
+- Reused the existing synthetic generator once at startup and preserved existing
+  state on restart; added explicit read-only operator mounts and writable results.
+- Added synthetic bootstrap/proxy regression tests, actual Docker HTTP/persistence
+  smoke and BuildKit context audits, plus local operator/Fedora-Fish documentation.
+  No public deployment, authentication, browser download or detector change is implied.
+
 ### Construction-event vertical slice and repository consolidation
 
 - Reviewed timestamp validation and fast-forwarded main from `f2294bb` to `c3c1765`;

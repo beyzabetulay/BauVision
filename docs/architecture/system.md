@@ -7,7 +7,8 @@ observations and a daily evidence-linked event timeline. The framework-independe
 Python engine supplies configuration, source inventory, sequential video decoding,
 timestamp evidence/validation and construction-event analysis. FastAPI serves
 precomputed results; React consumes same-origin REST. No production database,
-authentication, worker broker, IFC/P6 processing or deployment is implemented.
+authentication, worker broker or IFC/P6 processing is implemented. Optional local
+Compose deployment is documented in the [Docker guide](../user-guide/docker.md).
 
 ```mermaid
 flowchart TD
@@ -100,17 +101,35 @@ The legacy `/api/v1/demo/catalog` URL supports this mode for selector compatibil
 No automatic directory discovery, upload endpoint, analysis job endpoint or browser
 filesystem path input exists. Interactive CDN-backed API docs remain disabled.
 
-Event routes require loopback peer and allowed Host/Origin, reject cross-site/
+Event routes require loopback peer (or one explicitly configured RFC1918 IPv4 proxy)
+and allowed Host/Origin, reject cross-site/
 forwarded requests and require a custom JSON write header. Body limits, scope
 binding, safe relative references, content rechecks and same-origin images constrain
 local handling. This is not authenticated multi-user authorization or hostile-file
-isolation. Do not expose Vite/API on a LAN, proxy/tunnel private access, or deploy
+isolation. Do not expose Vite/API on a LAN, externally proxy/tunnel private access, or deploy
 anonymous company data. Reviewer references are audit labels, not proven identities.
 
 All processing/storage remains local, with no external API, model download,
 telemetry exporter or cloud data storage. Agent development uses only synthetic
 workspace fixtures. Operator runtime support for external authorized paths does
 not expand agent permissions. Private outputs/profiles/labels remain outside Git.
+
+Compose publishes only Nginx `127.0.0.1:5173`; FastAPI has no host mapping and is
+attached solely to an internal network. Nginx additionally has a bridge network
+for host publication. It strips forwarding headers; Uvicorn proxy-header inference
+is disabled. The backend trusts only the configured Nginx internal address, preserving
+all existing origin, scope, safe-image and explicit-write checks. This is a local
+transport exception, not authentication. Static assets have no CDN/runtime downloads.
+The frontend bridge itself is not an outbound firewall.
+
+Both services are non-root, drop capabilities, use read-only roots/tmpfs and have
+resource/log limits and health checks. A named volume preserves the existing demo,
+results/cache/reviews. Explicit operator overrides bind a narrowly authorized archive
+and configuration read-only, with separate writable results. The engine is unchanged;
+`backend/container.py` owns one-time demo bootstrap, rejects incomplete persisted
+state and reuses original evidence/review revisions on restart. Build contexts use
+explicit reviewed file allowlists, and provenance attestations are disabled to avoid
+embedding automatic Git-source metadata. New source files require allowlist review.
 
 ## Frontend preferences and semantics
 

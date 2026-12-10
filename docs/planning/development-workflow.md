@@ -65,6 +65,13 @@ platform. Do not copy Linux environments or assume the Linux pin list is suffici
 
 ## Run and test
 
+The optional [Docker workflow](../user-guide/docker.md) uses the same engine/API/UI
+and named local state. Public image/package acquisition needs explicit approval.
+Keep production source additions synchronized with the explicit `.dockerignore`
+allowlists; run the actual BuildKit context audit and Docker smoke separately from
+pytest, configuration validation and browser tests. Do not infer container execution
+from `docker compose config` alone.
+
 Linux backend from root:
 
 ```bash
