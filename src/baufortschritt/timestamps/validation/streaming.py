@@ -5,6 +5,7 @@ from typing import Callable
 
 from baufortschritt.ingestion.errors import ErrorCode, InventoryError
 from baufortschritt.ingestion.progress import CancellationToken, IngestionResult, ProcessingState
+from baufortschritt.timestamps.models import FrameEvidence
 from baufortschritt.timestamps.recognition import RecognitionConsumer
 from baufortschritt.timestamps.validation.contracts import Check, CheckResult, DecisionStatus, ExpectedSource, Reason, ValidationDecision
 from baufortschritt.timestamps.validation.engine import TimestampValidator
@@ -76,7 +77,10 @@ class ValidationConsumer:
     def __call__(self, evidence):
         if self._terminal or self.progress.state == ProcessingState.FAILED:
             raise ValidationStreamError('stream_not_running')
-        if self.token.is_cancelled():
+        # Recognition already produced this partial record while cancelling. Keep
+        # it before RecognitionConsumer propagates cancellation to the outer run.
+        partial = isinstance(evidence,FrameEvidence) and evidence.state in {ProcessingState.CANCELLED,ProcessingState.FAILED}
+        if self.token.is_cancelled() and not partial:
             raise InventoryError(ErrorCode.CANCELLED)
         self.progress = replace(self.progress,received=self.progress.received+1)
         try:

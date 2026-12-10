@@ -56,3 +56,25 @@ def test_progress_and_invalid_evidence_fail_explicitly(validation_fixture):
     with pytest.raises(ValidationStreamError,match='validation_failed'): consumer(object())
     result=consumer.finalize(P.FAILED)
     assert result.received==result.failed_frames==1 and result.emitted==0
+
+
+
+def test_cancellation_inside_recognition_preserves_last_raw_attempt(validation_fixture):
+    from baufortschritt.timestamps.recognition import RecognitionConsumer,TimestampRecognizer
+    profile,frame,backend,_,validator=validation_fixture
+    token=CancellationToken(); records=[]
+    original=backend.recognize
+    def cancel_during_call(*args):
+        response=original(*args)
+        token.cancel()
+        return response
+    backend.recognize=cancel_during_call
+    validation=ValidationConsumer(validator(),records.append,cancellation=token)
+    recognition=RecognitionConsumer(TimestampRecognizer(backend),profile,validation,cancellation=token)
+    with pytest.raises(InventoryError): recognition(frame)
+    summary=validation.finalize(P.CANCELLED)
+    assert summary.received==summary.emitted==1 and summary.state==P.CANCELLED
+    assert records[0].evidence.state==P.CANCELLED
+    assert len(records[0].evidence.fields[0].attempts)==1
+    assert records[0].evidence.fields[0].attempts[0].response.raw_tsv=='synthetic TSV'
+    assert R.PARTIAL_RUN in records[0].reasons
