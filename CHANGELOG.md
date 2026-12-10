@@ -4,6 +4,21 @@ Changes follow Conventional Commits; Unreleased does not imply a deployed releas
 
 ## Unreleased
 
+### Source inventory
+
+- Added framework-independent typed source/content/file/profile/provenance models,
+  a shared identifier validator, bounded SHA-256 and read-only authorized roots.
+- Added configurable header-only ffprobe JSON inspection with precise rational
+  rates/decimal durations, unknown metadata and classified/sanitized failures.
+- Added transactional in-memory registration, immutable conflict handling and
+  project-scoped duplicate references; archives remain hash-only and uninspected.
+- Added synthetic unit/failure tests, native MP4/WebM generation/probing and isolated
+  dependency checks. No frame decoding/extraction or source-management endpoints.
+- Corrected fixed-port smoke contamination by isolating its child servers on fresh
+  loopback ports. Default employee development ports and UI remain unchanged.
+- Foundation was locally fast-forwarded from `207835e` to `d27f11f`; source inventory
+  is an unmerged feature branch from that updated main, not a production release.
+
 ### Final foundation polish
 
 - Replaced visible theme-toggle text with local sun/moon SVGs, localized accessible
@@ -58,7 +73,7 @@ Changes follow Conventional Commits; Unreleased does not imply a deployed releas
 ### Delivery and limitations
 
 - The previous read-only Git blocker was resolved through approved local Git commands;
-  main retains the exclusion baseline and foundation work is on a review branch.
-- No production OCR/media/CV, database, authentication or deployment was implemented.
+  main now contains the verified foundation; source inventory stays on its review branch.
+- No production OCR/frame-decoding/CV, database, authentication or deployment was implemented.
 - Browser execution and Windows validation remain unverified; Playwright discovery
   alone is not a passing end-to-end test. See the completion review for evidence.

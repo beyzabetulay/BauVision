@@ -54,8 +54,9 @@ accuracy. Windows commands and remaining portability checks belong in the workfl
 ## Git and review
 
 Inspect branch, status, staged changes and history before modifying Git state.
-Use `main` for stable tested code, `chore/project-foundation` for this foundation,
-and short-lived feature branches thereafter. Preserve an existing initial commit.
+Use `main` for stable tested code. Retain the completed `chore/project-foundation`
+reference; source inventory is developed on `feat/source-inventory` from updated
+main. Future branches/merges require explicit task authorization. Preserve initial commits.
 If the named branch exists, inspect it instead of creating a duplicate.
 Use Conventional Commits with English messages. Stage explicit reviewed paths;
 never use `git add .`. Inspect `git diff --cached` and run
@@ -100,3 +101,13 @@ Treat the comparison page as a controlled UI scaffold until dataset retrieval is
 implemented. Hour options are unverified reference slots; empty image placeholders
 and an unknown dataset period do not prove missing captures. Keep user-supplied
 manual acceptance separate from independently executed automated test evidence.
+
+Source inventory receives caller-authorized local roots and validated camera-profile
+associations. Development/tests still use only repository-local synthetic files;
+runtime support for external authorized paths does not expand agent access. Keep
+content hashes, registration IDs and private locations separate. Use the shared
+identifier validator, bounded reads, before/after consistency checks and sanitized
+error codes. ffprobe must use local protocols, argument arrays, timeouts and disabled
+stream-info decoding heuristics. Archives are hash-only until separately authorized.
+No raw filenames/absolute source paths in public records/general logs. The next
+sequential-decoding feature requires new authorization and must not infer capture time.

@@ -8,6 +8,9 @@ validated image-dataset pipeline.
 ## Implemented foundation
 
 - Framework-independent Python engine with validated, immutable camera profiles.
+- Source inventory with independent registration/content identities, authorized
+  local-file references, streaming SHA-256, profile fingerprints and header-only
+  ffprobe metadata. Archives are hash-only; no archive members are inspected.
 - Portable IANA zone lookup, numeric timestamp-format grammar, Windows-reserved ID
   rejection, bounded TOML loading and dimension-only timestamp-region checks.
 - Local FastAPI health API and explicitly synthetic catalog (two projects, two
@@ -28,7 +31,7 @@ validated image-dataset pipeline.
   schedule deviation. All unavailable business functions are explicitly labeled.
 - Synthetic Python/frontend tests, architecture, requirements and review records.
 
-No production OCR, video processing, CV algorithms, database, authentication,
+No production OCR, source-frame decoding/extraction, CV algorithms, database, authentication,
 authorization or deployment is implemented. The backend refuses production mode.
 This scaffold is for local synthetic development only. Research remains separate;
 pilot OCR results are preliminary, not production accuracy.
@@ -121,6 +124,7 @@ not configured.
 | [Frontend requirements](docs/requirements/frontend.md) | Scaffold acceptance and future calendar-based Bildvergleich |
 | [System architecture](docs/architecture/system.md) | Dependency direction, settings and future jobs |
 | [Dataset/storage](docs/architecture/dataset-storage.md) | Provenance, precision, collisions, DST and immutable publication |
+| [Source inventory](docs/architecture/source-inventory.md) | Registration identity, duplicates, metadata, mutation policy and native boundaries |
 | [ADRs](docs/decisions/README.md) | Seven decisions, approval status and documented amendments |
 | [Roadmap](docs/planning/roadmap.md) | Dataset pipeline priority and release gates |
 | [Workflow](docs/planning/development-workflow.md) | Local commands, provisioning, testing and reviewed Git commits |
@@ -128,13 +132,14 @@ not configured.
 | [Completion review](docs/planning/foundation-completion-review.md) | Severity-classified findings, evidence and remaining limits |
 | [UI refinement](docs/planning/ui-refinement-review.md) | Three-language preferences, themes, comparison controls and acceptance provenance |
 | [Foundation closure](docs/planning/foundation-closure.md) | Final polish, verified merge gates and non-blocking validation limits |
+| [Source inventory delivery](docs/planning/source-inventory-review.md) | Actual foundation merge/base, synthetic tests and feature delivery evidence |
 | [Historical review](docs/planning/foundation-review.md) | Previous task snapshot before Git delivery became authorized |
 | [German help plan](docs/user-guide/README.md) | Planned employee-facing documentation |
 
 ```text
 frontend/              Local React shell, DE/EN/TR, semantic themes and frontend tests
 backend/               FastAPI application settings, REST schemas/services and tests
-src/baufortschritt/     Independent engine configuration foundation
+src/baufortschritt/     Independent configuration and metadata-only source inventory
 configs/profiles/      Synthetic camera profile; local profiles are ignored
 tests/                 Engine unit/integration tests and synthetic fixture guidance
 docs/                  Requirements, architecture, decisions, roadmap and reviews
@@ -150,8 +155,10 @@ outputs. No external processing/services or telemetry are authorized. Real deplo
 requires company IT approval, authentication, project authorization and recovery
 validation. Hosting, identity provider, storage and retention remain open decisions.
 
-Follow [AGENTS.md](AGENTS.md). Local review branch: `chore/project-foundation`.
-Do not automatically merge, push or begin the next dataset feature.
+Follow [AGENTS.md](AGENTS.md). Retained foundation reference: `chore/project-foundation`.
+The foundation was fast-forwarded locally to main at `d27f11f`; its branch is retained.
+Current review branch: `feat/source-inventory`, created from that updated main.
+Do not merge this feature, push or begin `feat/video-ingestion` without authorization.
 
 Language and appearance preferences survive reloads. Project/camera/date/hour intent
 is retained while navigating or switching preferences in the current session, not
@@ -160,3 +167,23 @@ capabilities; formatted selected values use the chosen application language.
 Native placeholders such as `mm/dd/yyyy` cannot be forced by an HTML date input's
 language hint. Visible summaries use day/month/year order in German/Turkish and
 the configured `en-US` month/day/year convention in English, with no timezone shift.
+
+## Use the inventory engine
+
+The public Python entry points are `SourceInventory`, `AuthorizedLocalSource`,
+`FfprobeInspector`/`FfprobeConfig` and `fingerprint_file` under
+`baufortschritt.ingestion`. Supply a validated CameraProfile and explicitly authorized
+project/camera/root association; there is no CLI or upload endpoint yet.
+
+Video inspection needs an approved local ffprobe executable (configurable name/path
+and timeout). No native-tool package is installed automatically. Missing values stay
+unknown; rates use Fraction and durations Decimal. Container-declared frame counts
+are never estimated or decoding-verified. Header-only inspection may leave dimensions
+unknown, including zero dimension sentinels. Source bytes are hashed before/after
+inspection and observable changes abort registration. The in-memory registry is not
+a persistent store, authorization layer, filesystem snapshot or native sandbox.
+
+Native integration tests generate tiny synthetic MP4/WebM files under ignored
+`.pytest_tmp/` when FFmpeg/ffprobe are already installed. No generated media is tracked.
+The HTTP smoke now reserves fresh loopback ports; normal development remains on
+8000/5173, with optional validated `BAUFORTSCHRITT_API_PORT` for the local Vite proxy.

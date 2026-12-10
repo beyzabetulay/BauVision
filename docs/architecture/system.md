@@ -35,7 +35,7 @@ tools directly or receives storage paths. Media access is authorized by the back
 | Area | Responsibility | Foundation state |
 | --- | --- | --- |
 | `src/baufortschritt/core` | Shared configuration, domain values/errors; later job/progress contracts | Validated profiles, portable IANA zone/format checks and dimension-only ROI checks |
-| `ingestion` | Source adapters, frame inventory and decoder accounting | Planned |
+| `ingestion` | Source inventory/metadata; future frame accounting | Implemented hash/identity/profile registration and local header-only ffprobe; frame decoding remains planned |
 | `timestamps` | OCR adapters, candidate evidence, validation and ambiguity | Planned; no production OCR |
 | `datasets` | Manifests, immutable publication, duplicate/gap reports and subsets | Planned |
 | `vision` | Quality, registration, normalization and change primitives | Planned |
@@ -145,6 +145,23 @@ settings describe local serving; deployment secrets/storage/identity remain futu
 IT-owned configuration. `.env.example` documents shell exports and is not loaded
 automatically. No camera coordinates, job executor or media import are added to
 application configuration. There is no production or real multi-user mode.
+
+## Source inventory boundary
+
+The [source inventory contract](source-inventory.md) implements the first metadata
+step on a distinct review branch from the verified foundation. Project/camera/source
+IDs share one core validator. Content hashes never replace registration identity;
+private authorized locations never enter public registration records. A small injected
+VideoInspector protocol isolates native execution. Rates/durations preserve Fraction/
+Decimal precision and unknown fields; no count is derived from duration × FPS.
+Header-only probing can lack geometry. Two bounded hashes and file observations
+reject observable mutation before the locked in-memory registration transaction.
+
+This registry is not a database, authorization service, immutable source store,
+decoder or job executor. Archives are fingerprinted without member inspection.
+Future backend/CLI/job adapters must establish authorization, translate application
+messages into DE/EN/TR, apply resource limits and revalidate source identity before
+decoding. Source-inventory development adds no upload or source-management UI/API.
 
 ## Future data flow
 

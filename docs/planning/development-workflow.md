@@ -24,7 +24,7 @@ provisioning runs, from the repository root:
 ```bash
 mkdir -p .build-tmp
 TMPDIR="$PWD/.build-tmp" .venv/bin/python -m pip --isolated --disable-pip-version-check --cache-dir .pip-cache install --only-binary=:all: -r requirements-dev.lock
-TMPDIR="$PWD/.build-tmp" .venv/bin/python -m pip --isolated --no-index --disable-pip-version-check --no-cache-dir install --no-build-isolation --no-deps -e .
+TMPDIR="$PWD/.build-tmp" .venv/bin/python -m pip --isolated --disable-pip-version-check --no-cache-dir install --no-index --no-build-isolation --no-deps -e .
 ```
 
 The second command is local-only and installs the engine; it does not install
@@ -82,10 +82,14 @@ outputs, npm/Python caches, lock-install scratch and analysis outputs are ignore
 Do not place user data in scratch directories. Installed-wheel smoke checks must
 assert imports come from the wheel installation, not pytest's injected source path.
 
-The local HTTP smoke launches and stops only the repository backend/Vite processes,
-uses fixed loopback ports 8000/5173 and writes logs under `.build-tmp/`. It validates
-HTTP/proxy responses, not browser rendering or exclusive fresh-server ownership if
-these ports already serve the local application. It never stops unrelated processes.
+The local HTTP smoke launches/stops only its repository backend/Vite children on
+two freshly reserved ephemeral loopback ports and writes logs under `.build-tmp/`.
+It checks child liveness, real health/HTML/proxied catalog responses and never
+reuses or stops an existing employee server. Ports still have an OS scheduling race;
+strict port/liveness checks make a startup collision fail rather than reuse another
+service. Normal development stays on 8000/5173. The Vite proxy optionally accepts
+`BAUFORTSCHRITT_API_PORT` (validated integer 1–65535, always 127.0.0.1), used by the
+smoke helper. There is no remote target configuration or browser-rendering claim.
 A restricted environment may require narrow local-socket approval for this command.
 
 Frontend checks from `frontend/`:
@@ -109,8 +113,8 @@ as end-to-end execution or analysis accuracy.
 ## Local Git delivery
 
 Inspect status, history, branches and staged diffs before changing state. Main holds
-stable tested code and the initial exclusion baseline; use `chore/project-foundation`
-for the current review, then short-lived feature/fix branches. Inspect an existing
+stable tested code and the initial exclusion baseline; retain `chore/project-foundation`
+for reference, then use short-lived feature/fix branches. Inspect an existing
 branch instead of overwriting it. The initial inspection found an unborn main and
 staged ignore rules; the baseline was committed before creating the foundation branch.
 
@@ -142,6 +146,8 @@ Update README/changelog, requirements and ADRs with changes. Distinguish impleme
 validation from future timestamp/OCR/storage/auth requirements. Preserve uncertainty
 and provenance; never infer missing time or substitute a different noon image.
 
-The immediate next priority is `feat/source-inventory`, after human foundation
-review and explicit feature authorization. No job executor, OCR, video extraction,
-CV algorithm, database or deployment work is authorized by this scaffold task.
+Foundation was fast-forwarded locally to `d27f11f` under explicit authorization;
+its branch remains available. `feat/source-inventory` starts from that updated main
+and stays unmerged for review. The next suggested scope is `feat/video-ingestion`
+after separate review/merge/feature approval. Do not auto-start it or any OCR, dataset,
+analysis, database, authentication or deployment feature.
