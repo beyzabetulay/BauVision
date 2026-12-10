@@ -174,3 +174,94 @@ Independent review/usefulness evaluation, browser/Windows execution, authenticat
 multi-user authorization, backup/recovery and hard native resource isolation remain
 open. Future detectors, IFC/P6, dataset redesign, retrieval/comparison and production
 deployment were not started. The next step is research, not another automatic branch.
+
+
+## Final main integration and local cleanup
+
+Authorized `git switch main` and `git merge --ff-only feat/construction-events`
+advanced main from `c3c176560cd675ff609ea3e9230e1dd7e5084df0` to
+`fbc69913f90cd4f8f9aec53a3c79293aa6b9d2c0` without conflicts. Clean tracked/index,
+ancestry, full regression, documentation, source review and history audit gates
+passed before the merge. The feature base is exactly the consolidated validation
+main above; no unique work was discarded.
+
+Final regression **executed from merged main**:
+
+| Command | Main result |
+| --- | --- |
+| `.venv/bin/python -m pytest` | **443 passed in 36.54s**, no skips |
+| `npm test` in `frontend/` | **50 passed in 5.69s**, eight files, including actual live HTTP/DOM integration |
+| `npm run typecheck` in `frontend/` | Passed |
+| `npm run build` in `frontend/` | Passed; 53 modules, 285.93 kB JS and 14.38 kB CSS before compression |
+| `.venv/bin/python backend/tests/smoke_local.py` | Passed real synthetic pipeline, isolated Vite proxy/API/evidence and persisted review |
+
+Browser launch remained unavailable as reported above, not rerun or counted as a
+pass. The final wheel verification also passed after the public-detector correction.
+No code changed after these final main checks; this closing documentation-only
+receipt commit follows the tested feature integration.
+
+`git branch --merged main` contained every local development tip; `git branch
+--no-merged main` was empty. `git worktree list --porcelain` showed one worktree on
+main. Only then, authorized safe `git branch -d` deleted:
+
+| Redundant local ref | Preserved tip in main |
+| --- | --- |
+| `chore/project-foundation` | `d27f11f` |
+| `feat/source-inventory` | `06fb305` |
+| `feat/video-ingestion` | `0e314cb` |
+| `feat/timestamp-recognition` | `f2294bb` |
+| `feat/timestamp-validation` | `c3c1765` |
+| `feat/construction-events` | `fbc6991` |
+
+Only main remains; no unmerged branch or dependent worktree. No force deletion,
+remote branch deletion, amendment or history rewrite. All original commits remain
+reachable. Actual new feature commits (chronological):
+
+```text
+4e7f567 feat(events): define observations and configurable classical crane detection
+4581bf2 feat(events): derive daily summaries and conservative appearance intervals
+34e3d2a feat(events): persist cached archive analyses and explicit operator reviews
+35d42cc feat(backend): expose scoped local events evidence and append-only reviews
+eca6976 fix(events): preserve workflow labels precision and partial failure accounting
+45e5c0a feat(frontend): add construction diary and daily observed Gantt
+fe441b7 test(events): verify live HTTP rendering and isolate temporal test discovery
+12e5559 fix(events): honor public detector contracts and bound timeline calendar edges
+f7401c1 test(events): compare persisted detector parameters canonically
+fbc6991 docs: document construction events operator workflow and project direction
+```
+
+This receipt's closing commit adds only documentation. Its actual hash is available
+with `git log -1 --oneline` and is reported in the final delivery message. The final
+checked-out branch is main; tracked working tree/index and porcelain untracked
+status are clean after committing this receipt. Ignored development dependencies,
+synthetic outputs and the five exactly excluded research originals remain physically
+present. No broad cleanup was performed.
+
+## Pre-push audit scope and outcome
+
+Repository-local review covered 191 maintained candidate/tracked files, all 400
+reachable historical blobs at feature integration (plus this final receipt blob),
+commit-message credential markers, generated/private path classes and binary/size
+checks. Largest reachable file: 107,721 bytes. All maintained content is text; no
+tracked company media, actual event records, private profiles/annotations, `.env`,
+credentials, dependency directories, generated datasets or build output was found.
+The mandated development-workspace instruction path is distinguished from company
+input paths. Matching secret values are never printed. This is a bounded local
+review, not proof that every arbitrary secret/ownership concern is detectable.
+
+All 112 original stable requirement IDs remain; 13 new IDs give 125 total. Relative
+Markdown link checks passed (117 checked before this final receipt). Eleven ignore
+probes cover private profiles, results/labels, media, dependencies/builds and `.env`.
+All five original hashes still match and none is tracked or present in reachable
+history. Local exclusions are narrow and documented in the legacy-artifact review.
+README contains no company data, private input paths, credentials, invented license,
+production-readiness or field accuracy claims. Dependency declarations reuse the
+installed stack and are consistent with optional events packaging.
+
+No local remote is configured, and no remote URL/credential, network authentication,
+trial push or real push was used. The repository is ready for user/company review of
+an approved destination; public distribution is **not authorized by this audit**.
+No identified tracked-content/history publication blocker remains. Browser/Windows,
+field accuracy/usefulness, authenticated deployment and company licensing/ownership
+approval remain separate gates. The user should inspect status/history and push
+only reviewed main after destination/company approval, never all branches/tags.
