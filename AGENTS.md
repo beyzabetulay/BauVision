@@ -61,8 +61,10 @@ worktree depends on them; use `git branch -d`, never force deletion. Preserve al
 commits and unique work. Future feature branches/merges require task authorization.
 Start each coherent feature from current verified main. After meaningful Conventional
 Commits, review and relevant tests, integrate with `git merge --no-ff` and an English
-`merge: integrate ...` message. Do not fast-forward feature integrations or squash
-meaningful development history by default. Verify merged main before safe deletion
+`merge: integrate ...` message. Never start the next feature from an old feature tip;
+its first commit must descend from the latest main integration. Do not fast-forward
+feature integrations or squash meaningful development history. Do not rewrite history
+during ordinary development. Verify merged main before safe deletion
 of a completed feature branch; its integration boundary remains in the merge graph.
 If the named branch exists, inspect it instead of creating a duplicate.
 Use Conventional Commits with English messages. Stage explicit reviewed paths;

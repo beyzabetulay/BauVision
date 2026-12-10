@@ -1,5 +1,74 @@
 # Git integration topology and future workflow
 
+## Current reconstruction: independent feature branches
+
+The user explicitly authorized rewriting unpublished local history after rejecting
+the continuous development lane in the first reconstruction. The historical account
+below describes that superseded attempt; it is not the current topology.
+
+Pre-rewrite main: `859ace34befccf2a18bde674e58f233e76c16486` (71 reachable commits).
+Its complete tree is `9ad1910f61b994a2e1875c5ac5618ae33a26889c`.
+`backup/pre-feature-branch-rewrite` preserves that exact state. The earlier
+`backup/pre-merge-topology` still preserves the original 63-commit linear history.
+Both recovery references stay local until user review; never push them.
+
+An isolated workspace worktree hosted a temporary reconstructed main from `207835e`.
+Each verified original range was cherry-picked, in order, onto a **new feature branch
+from the current reconstructed main**, followed by an ordinary `git merge --no-ff`.
+The next feature started from that new merge, not the preceding original feature tip.
+All 61 feature commits retain their original messages, authors and author timestamps.
+Commit hashes and committer timestamps changed. No commits were squashed, and no
+old topology-only merge commits were replayed. Merges honestly describe present-day
+reconstruction rather than claiming historical integration dates.
+
+| Feature | Original range | Commits | New first commit | New feature tip | New main merge | Preceding main / merge base |
+| --- | --- | ---: | --- | --- | --- | --- |
+| `chore/project-foundation` | `207835e..d27f11f` | 16 | `cec41be` | `83da73d` | `a42b5de` | `207835e` |
+| `feat/source-inventory` | `d27f11f..06fb305` | 8 | `984cb40` | `71327ca` | `c34e2dc` | `a42b5de` |
+| `feat/video-ingestion` | `06fb305..0e314cb` | 7 | `cf13638` | `0e7836e` | `1b0f449` | `c34e2dc` |
+| `feat/timestamp-recognition` | `0e314cb..f2294bb` | 10 | `8f0e4e0` | `4580c98` | `a3d6e2c` | `1b0f449` |
+| `feat/timestamp-validation` | `f2294bb..c3c1765` | 10 | `e05a48b` | `bc56add` | `d13fe01` | `a3d6e2c` |
+| `feat/construction-events` | `c3c1765..fbc6991` | 10 | `725857e` | `6099ed6` | `38045ad` | `d13fe01` |
+
+For every merge, checks passed for exactly two parents (preceding main, new feature
+tip), `merge-base M^1 M^2 == M^1`, the first feature commit's parent equal to `M^1`,
+the complete ordered replay count, and exact tree equality with the original phase.
+Every replayed commit also matched its original tree and author/message bytes.
+
+Administrative commits were replayed directly on reconstructed main:
+`b2d5e58` became `bd1eaba` (final audit), then `859ace3` became `7b09868`
+(workflow documentation). No Docker integration or additional completed work was
+present in branches, tracked files or history at inspection; no Docker process was
+interfered with. No application feature was implemented during reconstruction.
+
+Before intentional workflow documentation changes, `7b0986867bbd4d01ab6f408ee312664f11222ede`
+and `backup/pre-feature-branch-rewrite` had the identical tree
+`9ad1910f61b994a2e1875c5ac5618ae33a26889c`; `git diff --exit-code` returned zero.
+This verifies all tracked contents and modes, including configuration/dependencies,
+tests, README and technical documentation. A guarded `git update-ref` replaced
+local main only if its old value was still exactly `859ace3`. No reset, forced
+working-tree cleanup or historical metadata fabrication was used.
+
+The subsequent workflow clarification changes only AGENTS, README, ADR-004,
+the development workflow and this record. Application trees, historical delivery
+receipts, local research originals and exclusions remain preserved. Local
+`merge.ff=false` remains effective. Ordinary development must not rewrite history;
+each new feature branches from latest main, retains meaningful commits, passes
+review/tests and merges back with `--no-ff`. See the
+[workflow example](development-workflow.md#feature-integration-convention).
+
+Run the existing Python/frontend/smoke regressions from final main and report their
+actual results separately; topology verification does not substitute for tests.
+Remove only fully merged temporary branches/worktrees without force, retain both
+recovery references, and keep main clean. Publication still needs company approval;
+no remotes, network access, dependency installation or push are part of this task.
+
+## Superseded hash-preserving reconstruction (historical record)
+
+The following sections record the earlier attempt and its limitations. Statements
+about preserving all old commit hashes and a continuous original lane apply only
+to that obsolete reconstruction, not current main.
+
 ## Preserved baseline
 
 Original main: `b2d5e5837d0e107036f16a8c8fba07a535a1816c`; tracked tree: `38fb963c0d84f4fbe34851d8ecafdf8323b92859`;

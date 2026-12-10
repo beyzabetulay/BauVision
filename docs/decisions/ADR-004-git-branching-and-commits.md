@@ -48,6 +48,17 @@ uses local `merge.ff=false`; global/unrelated settings and remotes stay unchange
 
 A verified fast-forward reference update to an already reconstructed integration
 graph is a separate authorized operation, not a feature-integration default.
-The [current reconstruction](../planning/merge-topology.md) preserves original commit
-objects and adds honest present-day merge boundaries; it does not pretend the
-historical fast-forward deliveries were originally non-fast-forward integrations.
+The initial hash-preserving reconstruction was subsequently superseded by the
+explicitly authorized unpublished-history rewrite documented in the
+[reconstruction record](../planning/merge-topology.md). Historical fast-forward
+deliveries are still recorded honestly; reconstructed merges are created now.
+
+## Independent feature ancestry amendment
+
+Each new feature starts from the latest verified main merge commit, never an old
+feature tip. Retain individual Conventional Commits; merge with `--no-ff`. Verify
+two merge parents, the first feature commit's parent, and a merge base equal to the
+first merge parent. Do not rewrite history during ordinary development. The one-time
+local rewrite was explicitly authorized, preserves original author metadata/messages
+and exact phase trees, and retains recovery references locally. It is not a general
+authorization to reorganize future history or publish backup references.

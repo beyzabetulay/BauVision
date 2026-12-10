@@ -156,8 +156,13 @@ git branch -d feat/excavation-detection
 ```
 
 This example does not authorize or start excavation detection. Future tasks still
-need explicit scope/merge authorization. Do not fast-forward feature integrations
-or squash meaningful feature history by default. Use `git merge --no-ff` explicitly;
+need explicit scope/merge authorization. Every subsequent feature starts from the
+latest main merge commit, never the previous feature's tip. The feature's first
+commit must have that main commit as its parent. At integration, the merge must
+have exactly two parents and `git merge-base <merge>^1 <merge>^2` must equal
+`<merge>^1`. Merge presence alone does not establish a correct branch topology.
+Do not fast-forward feature integrations or squash meaningful feature history.
+Do not rewrite history during ordinary development. Use `git merge --no-ff` explicitly;
 repository-local `git config --local merge.ff false` supplies the same default.
 No global Git configuration, unrelated settings or remotes are changed.
 
@@ -170,8 +175,11 @@ feature ref retains its merge topology; backup/recovery refs remain local and ar
 never included in an indiscriminate all-branches/all-tags push.
 
 The original fast-forward deliveries remain truthfully recorded in historical
-receipts. The [topology reconstruction](merge-topology.md) adds current integration
-commits while preserving every original commit and the exact application tree.
+receipts. The [topology reconstruction](merge-topology.md) documents an exceptional,
+explicitly authorized rewrite of unpublished local history: each phase was replayed
+on a distinct branch from the preceding reconstructed main merge. Meaningful messages,
+authors, author timestamps and application trees were retained; commit hashes changed.
+Obsolete topology is retained only in local recovery references, not main's history.
 
 Local Git is explicitly authorized. If the sandbox blocks `.git` writes, request
 narrow command approval for `git add`, `git commit` or `git switch`; never change
