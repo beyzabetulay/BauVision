@@ -73,6 +73,19 @@ def test_plausible_primary_does_not_stop_and_conflicts_are_retained(ocr_profile,
     assert 'synthetic raw TSV' in evidence_json(result)
 
 
+def test_correlated_valid_wrong_hour_agreement_remains_unverified(ocr_profile,ocr_frame,backend):
+    # FR-OCR-003/004: deterministic counterpart to the native 12 -> 22 failure.
+    backend.results.update({'hour-psm8':'22','hour-psm13':'22'})
+    result=TimestampRecognizer(backend).recognize(ocr_frame,ocr_profile)
+    hour=result.fields[1]
+    assert {a.strategy.psm for a in hour.attempts}=={8,13}
+    assert [a.candidate.value for a in hour.attempts]==[22,22]
+    assert hour.status==FieldStatus.CANDIDATES
+    assert all(not c.verified for c in hour.candidates)
+    assert [a.response.raw_text for a in hour.attempts]==['22','22']
+    assert 'synthetic raw TSV' in evidence_json(result)
+
+
 def test_configured_fallback_and_exhaustive_mode(ocr_profile,ocr_frame,backend):
     date_group,hour=ocr_profile.recognition.fields
     third=replace(hour.strategies[0],name='third')

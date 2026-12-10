@@ -128,3 +128,26 @@ Next suggested scope: `feat/timestamp-validation` after review and separate appr
 Define evidence/ambiguity, cross-field/zone/DST/sequence and manual-review contracts
 without inventing missing capture times, silently correcting candidates or publishing
 a permanent dataset. It has not been started; recognition remains unmerged.
+
+## Authorized closure review — 2026-12-10
+
+Reverified starting HEAD 6b4caa6, main 0e314cb, nine-commit ancestry and clean
+tracked/index state. Reviewed profiles/canonical schema-1 hashes, coded ROI/RGB
+conversion, independent preprocessing, subprocess pipe cleanup, cooperative frame
+budgets, raw/conflicting evidence, strict parsers, provenance, truth isolation and
+optional/framework dependency boundaries. No new merge-blocking implementation
+defect was found. Added a deterministic correlated PSM-8/13 wrong-hour regression;
+matching 22 for rendered/expected 12 remains unverified evidence. This complements
+the native dark-overlay regression and is not an accuracy claim.
+
+Merge gate: `.venv/bin/python -m pytest` — 291 passed (30.27s); `npm test`
+— 36 passed; `npm run typecheck` and `npm run build` in frontend — passed.
+`.venv/bin/python backend/tests/smoke_local.py` initially failed because sandbox
+socket creation was denied, then passed with narrowly scoped loopback authorization.
+Browser, Windows and independent private evaluation remain outstanding.
+
+All tracked merge candidates were reviewed as source, synthetic configuration/tests
+and technical documentation; no generated media or private labels are tracked.
+The original requirements.txt and four research scripts retain their recorded
+SHA-256 hashes and untracked status. The authorized fast-forward follows this tested
+closure commit; the receipt is recorded on the next feature branch.
