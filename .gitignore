@@ -37,6 +37,7 @@ test-results/
 .codex/
 .agents/
 configs/profiles/**/*.local.toml
+configs/events/**/*.local.toml
 
 # Company inputs and generated datasets, reports and analysis artifacts
 data/

@@ -1,5 +1,8 @@
 # Timestamp validation delivery review
 
+> Historical milestone receipt. Branch/status statements describe that delivery.
+> Current integration and safe branch cleanup are recorded in [construction-event review](construction-events-review.md).
+
 ## Recognition closure and Git receipt
 
 Verified starting branch `feat/timestamp-recognition`, HEAD `6b4caa6`, main

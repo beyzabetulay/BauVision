@@ -1,10 +1,12 @@
 """Bounded local HTTP smoke; run from the repository root, not via pytest."""
 
 import os
+import json
 from pathlib import Path
 import socket
 import subprocess
 import time
+import tempfile
 
 import httpx
 
@@ -15,6 +17,12 @@ def main() -> None:
     scratch.mkdir(exist_ok=True)
     python = root / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     environment = dict(os.environ, PYTHONPATH=str(root / "src"), BAUFORTSCHRITT_ENV="test")
+    demo = Path(tempfile.mkdtemp(prefix='events-smoke-', dir=scratch))/'demo'
+    generation = subprocess.run([str(python), '-m', 'baufortschritt.events.cli', 'demo', '--output', str(demo)],
+                                cwd=root, env=environment, capture_output=True, text=True, timeout=30, check=True)
+    if json.loads(generation.stdout)['events'] != 1:
+        raise RuntimeError('Synthetic processing pipeline failed')
+    environment['BAUFORTSCHRITT_LOCAL_CONFIG'] = str(demo/'operator.local.toml')
     # Reserve distinct ephemeral loopback ports; never reuse an employee's server.
     with socket.socket() as api_socket, socket.socket() as web_socket:
         api_socket.bind(("127.0.0.1", 0))
@@ -56,7 +64,24 @@ def main() -> None:
                     raise RuntimeError("Synthetic catalog proxy failed")
                 if "Baufortschritt" not in page.text or "/src/main.tsx" not in page.text:
                     raise RuntimeError("Frontend HTML failed")
-                print("Local HTTP smoke: backend health, Vite HTML and proxied synthetic catalog PASS")
+                base = f'http://127.0.0.1:{web_port}/api/v1/events/projects/synthetic-project-a/cameras/synthetic-camera-a-1/runs'
+                listing = client.get(base)
+                if listing.status_code != 200 or listing.json()['runs'][0]['run_id'] != 'synthetic-demo':
+                    raise RuntimeError('Generated analysis listing failed')
+                run_url = base+'/synthetic-demo'
+                run = client.get(run_url).json()
+                event = run['events'][0]
+                if run['observations'][0]['time']['hour'] is not None or event['interval_start'] != '2030-01-01' or event['interval_end'] != '2030-01-04':
+                    raise RuntimeError('Daily precision or uncertainty semantics failed')
+                evidence = client.get(run_url+'/images/'+event['evidence_images'][0])
+                if evidence.status_code != 200 or not evidence.content.startswith(b'\x89PNG'):
+                    raise RuntimeError('Registered image proxy failed')
+                mutation = client.post(run_url+'/reviews', headers={'X-Baufortschritt-Local': '1'}, json={
+                    'action': 'verify', 'expected_revision': 0, 'reviewer': 'synthetic-smoke',
+                    'reason': 'Synthetic HTTP verification', 'event_id': event['event_id'], 'confirmed_day': '2030-01-04'})
+                if mutation.status_code != 200 or mutation.json()['revision'] != 1:
+                    raise RuntimeError('Persisted event review proxy failed')
+                print('Local HTTP smoke: health, Vite HTML, catalog, actual synthetic pipeline, run/daily events, image evidence and persisted review PASS')
     finally:
         for process in processes:
             if process.poll() is None:

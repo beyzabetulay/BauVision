@@ -9,12 +9,12 @@ beforeEach(() => {
 });
 
 describe('application shell — FR-APP-001/005 and FE-NAV-001/002', () => {
-  it('navigates all eleven pages and labels future capabilities', async () => {
+  it('navigates all twelve pages and labels future capabilities', async () => {
     const user = userEvent.setup();
     render(<App />);
     await screen.findByRole('combobox', { name: 'Ausgewähltes Bauprojekt' });
     const navigation = screen.getByRole('navigation', { name: 'Hauptnavigation' });
-    expect(navigation.querySelectorAll('a')).toHaveLength(11);
+    expect(navigation.querySelectorAll('a')).toHaveLength(12);
     for (const link of navigation.querySelectorAll('a')) {
       const name = link.textContent?.slice(2);
       await user.click(link);

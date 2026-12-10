@@ -17,6 +17,7 @@ records explicitly; never rewrite history to hide a changed decision.
 | [ADR-008](ADR-008-sequential-video-decoding.md) | Proposed | Optional PyAV sequential decoding with same-frame pixel/timing correspondence |
 | [ADR-009](ADR-009-configurable-ocr-evidence.md) | Proposed | Configurable local OCR evidence and label-isolated evaluation |
 | [ADR-010](ADR-010-conservative-timestamp-validation.md) | Proposed | Conservative timestamp validation and auditable review |
+| [ADR-011](ADR-011-local-construction-event-slice.md) | Accepted for local architecture | Existing-archive construction events and daily observed timeline; detector reliability remains experimental |
 
 Accepted choices are grounded in the brief, not external benchmarks. The exact
 manifest schema, API contracts, production executor, native tool versions, hosting

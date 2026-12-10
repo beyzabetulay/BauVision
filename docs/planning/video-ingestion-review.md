@@ -1,5 +1,8 @@
 # Video ingestion delivery review
 
+> Historical milestone receipt. Branch/status statements describe that delivery.
+> Current integration and safe branch cleanup are recorded in [construction-event review](construction-events-review.md).
+
 ## Inventory review, merge and branch receipt
 
 Actual starting branch/tip matched `feat/source-inventory` / `c4b5f57`, seven commits

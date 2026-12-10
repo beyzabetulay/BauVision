@@ -115,3 +115,20 @@ contrast and non-color indicators, plus loading, empty, missing, pending,
 unauthorized and failed states in Vitest and Playwright with synthetic responses.
 Manual baseline acceptance and current automated evidence are recorded separately
 in the [UI refinement review](../planning/ui-refinement-review.md).
+
+
+## Construction diary and daily Ist slice
+
+| ID | Implemented behavior and verification boundary |
+| --- | --- |
+| FE-EVT-001 | Bautagebuch reads generated scoped runs, daily counts, candidates and manual events through REST; date/type/status filters, explicit empty/unavailable states and evidence details. |
+| FE-EVT-002 | Terminplan uses a daily axis with simple weekly overview, confirmed-day milestones, hatched uncertainty intervals and unresolved observations; supplied manual activity bounds alone yield duration bars. Soll remains explicitly unavailable. |
+| FE-EVT-003 | Evidence images use registered IDs, show available precision without fabricated midnight, and retain automatic/manual/review origin and decision history. Explicit reviewer/reason/day inputs append manual reviews. |
+| FE-EVT-004 | Central DE/EN/TR strings, shared semantic tokens and existing providers preserve scope, comparison/date/hour and event filter intent across language/theme/navigation. Late review responses cannot replace another scope's view. |
+
+Tests render actual synthetic pipeline output and persisted manual responses. A
+live-HTTP jsdom case verifies real API-to-React review/milestone behavior; the
+HTTP smoke separately verifies API/proxy/image/review wiring. Browser specs are
+separate and require an approved installed browser. See [delivery evidence](../planning/construction-events-review.md).
+The original eleven-page shell now has an added journal route; existing routes and
+Bildvergleich semantics remain. Earlier scaffold acceptance receipts are historical.

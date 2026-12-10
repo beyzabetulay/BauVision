@@ -88,3 +88,14 @@ Validation v1 supports daily civil-hour lattices: intervals 60, 120, 180, 240, 3
 fail even if recognition can generate evidence at another whole-hour cadence. No
 phase comes from the daily reference hour. No current project dates/ROIs are embedded.
 See [validation](timestamp-validation.md) for experimental acceptance and zone limits.
+
+
+## Construction detector configuration
+
+`configs/events/synthetic-crane.toml` is a separate schema-1 detector example,
+not a camera OCR schema change. It configures normalized ROI/HSV/density/bands/
+visibility features. `synthetic-operator.toml` binds scoped authorized image roots
+and local result storage. Copy to ignored `*.local.toml` for user-operated private
+configuration. Only synthetic configurations are tracked. Reviewed construction
+dates may be day-only, optional hour or reliable supplied exact time; this does not
+alter existing OCR hour-only precision/profile hashes. See [event specification](construction-events.md).

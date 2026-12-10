@@ -1,5 +1,8 @@
 # Independent video ingestion closure review
 
+> Historical milestone receipt. Branch/status statements describe that delivery.
+> Current integration and safe branch cleanup are recorded in [construction-event review](construction-events-review.md).
+
 Starting state verified: branch `feat/video-ingestion` at `f01fb3b`, main `06fb305`,
 six commits ahead and clean tracked/index state. Existing five untracked research
 files remain byte-preserved and excluded from delivery.

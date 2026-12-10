@@ -1,0 +1,16 @@
+# Synthetic geometry only. Copy to *.local.toml and configure your own camera.
+schema_version = 1
+roi = [0.25, 0.1, 0.5, 0.9]
+hue_low = [0, 10]
+hue_high = [170, 179]
+saturation = [100, 255]
+brightness = [40, 255]
+bands = 6
+band_ratio = 0.01
+present_ratio = 0.01
+absent_ratio = 0.003
+present_bands = 3
+absent_bands = 2
+median_min = 35
+median_max = 245
+contrast_min = 15

@@ -61,3 +61,11 @@ native dependencies are optional/lazy and base imports remain image-stack indepe
 Evaluation is local and label-isolated; reports can contain sensitive raw OCR and
 must remain company-controlled. Native image allocations/worker isolation, multilingual
 Tesseract provisioning and independent real-world reliability are not certified.
+
+
+The local construction-event slice provides bounded sequential images/metadata,
+content/configuration-aware caching, exclusive JSON publication, scoped ID-based
+image reads and optimistic append-only reviews (FR-EVT-006/007/008). These are partial
+NFR-PER/FILE/AUD/ERR/I18N/EXT evidence, not hard native isolation, authenticated
+multi-user authorization, crash/power-loss recovery or a measured 16 GB capacity
+certification. See [construction-event architecture](../architecture/construction-events.md).

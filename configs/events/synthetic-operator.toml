@@ -1,0 +1,14 @@
+# Synthetic demo only. Paths are relative to this configuration file.
+# Copy to operator.local.toml; real local access requires deliberate operator edits.
+schema_version = 1
+acknowledge_local_private_data = true
+synthetic = true
+results_root = "../../.build-tmp/crane-demo/results"
+
+[[archives]]
+archive_id = "synthetic-archive"
+source_id = "synthetic-source"
+project_id = "synthetic-project-a"
+camera_id = "synthetic-camera-a-1"
+timezone = "Europe/Berlin"
+root = "../../.build-tmp/crane-demo/archive"

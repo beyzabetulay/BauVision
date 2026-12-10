@@ -4,6 +4,32 @@ Changes follow Conventional Commits; Unreleased does not imply a deployed releas
 
 ## Unreleased
 
+### Construction-event vertical slice and repository consolidation
+
+- Reviewed timestamp validation and fast-forwarded main from `f2294bb` to `c3c1765`;
+  retained all completed history before starting construction events from that base.
+- Added existing-image archive/reviewed-date adapters, optional reliable hour/exact
+  time, safe references, preserved frame/media provenance and explicit unresolved dates.
+- Added a real configurable classical red-mast HSV/ROI/density/band detector with
+  visibility limitations, conservative negatives and PRESENT/ABSENT/UNKNOWN states.
+- Added first-visible candidates, independent capture support, repeated-frame/gap/
+  conflict preservation, daily counts and optional selected diagnostics.
+- Added bounded sequential sparse/refined analysis, measured work counters,
+  content/configuration caching, exclusive local result snapshots and append-only
+  manual records/verification/correction/rejection history.
+- Added scoped loopback event/evidence/review REST access, explicit local operator
+  bindings, Bautagebuch and daily Ist-Gantt with DE/EN/TR and shared themes.
+  Appearance intervals are not activity durations; Soll remains unavailable.
+- Added a reproducible synthetic archive-to-detector-to-API/UI demonstration and
+  focused engine/API/component/HTTP tests. Browser launch remains blocked by a
+  missing workspace executable; no download or production-accuracy claim.
+- Reoriented roadmap/research/ADRs and rewrote README/operator workflow around
+  useful construction information. Preserved OCR/validation as supporting modules.
+- Reviewed all five legacy untracked originals, preserved bytes and recorded narrow
+  local exclusions; the hour experiment's pilot labels are not published.
+- Final reviewed integration/branch cleanup and pre-push evidence are recorded in
+  `docs/planning/construction-events-review.md`. No push or remote change.
+
 ### Timestamp validation
 
 - Reviewed recognition and added a deterministic correlated wrong-hour regression;
@@ -127,7 +153,7 @@ Changes follow Conventional Commits; Unreleased does not imply a deployed releas
 ### Delivery and limitations
 
 - The previous read-only Git blocker was resolved through approved local Git commands;
-  main now contains verified foundation/inventory; video ingestion stays on its review branch.
+  foundation/inventory subsequently integrated; newer ingestion/recognition/validation integration is recorded above.
 - No production OCR/CV, database, authentication or deployment was implemented.
 - Browser execution and Windows validation remain unverified; Playwright discovery
   alone is not a passing end-to-end test. See the completion review for evidence.

@@ -34,3 +34,13 @@ neighboring timestamps; inferring chronology from PTS; silently choosing DST fol
 retrofitting schema-2 camera hashes with policy settings. A separate versioned policy
 keeps recognition provenance stable and permits evaluation against a frozen policy.
 See [validation specification](../architecture/timestamp-validation.md).
+
+
+## Construction-information direction amendment (2026-12-10)
+
+[ADR-011](ADR-011-local-construction-event-slice.md) adds an existing-archive visual
+observation/event slice. Comprehensive storage and full timestamp recognition are
+not prerequisites for daily construction information. Reviewed date-only mappings
+and reliable optional hour/exact supplied times retain their provenance. The original
+requirements/limits of this ADR remain; no OCR ground-truth or deployment claim is
+inferred and no existing profile hash is changed.
