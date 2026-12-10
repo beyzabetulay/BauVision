@@ -4,8 +4,9 @@
 
 Baufortschritt is a modular monolith for multiple projects, cameras, source types
 and employees. This foundation supplies a validated engine configuration boundary,
-a local synthetic FastAPI API and a React/TypeScript/Vite shell. Processing, real
-data storage, authentication and deployment remain future work.
+a local synthetic FastAPI API and a React/TypeScript/Vite shell. The local processing
+engine is implemented through timestamp validation; real data storage, authentication
+and deployment remain future work.
 
 ```mermaid
 flowchart TD
@@ -238,3 +239,13 @@ timestamp evidence policy, manifest schema, native-tool versions, job resource
 limits and registration accuracy before those features are accepted. ADR-002/003
 remain Proposed; accepted ADRs capture explicit project constraints, not deployment
 approval. No production security or analysis accuracy is claimed.
+
+## Implemented timestamp validation boundary
+
+The [timestamp validation engine](timestamp-validation.md) consumes recognition
+evidence without FastAPI/React/database imports. It supplies review-first decisions,
+calendar/identity/cadence/weekday/IANA checks, bounded explicit-order temporal context,
+human action history and cancellable sequential integration. Ground truth belongs
+only to benchmark scoring after runtime returns. There are no new processing API,
+review UI, persistent jobs or dataset publication endpoints. Any future exposed
+status/error/review flow must use centralized DE/EN/TR and shared Light/Dark/System.

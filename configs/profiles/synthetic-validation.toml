@@ -1,0 +1,10 @@
+# Synthetic validation policy; explicit review is the safe default.
+version = "conservative-v1"
+acceptance = "review_only"
+precision = "hour"
+cadence_anchor_hour = 0
+max_candidates = 64
+context_sources = 16
+# Optional camera-specific inclusive civil-date bounds use TOML date literals.
+# expected_start = 2026-01-01
+# expected_end = 2026-12-31

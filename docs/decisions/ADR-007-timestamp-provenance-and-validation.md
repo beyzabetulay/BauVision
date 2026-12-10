@@ -29,3 +29,10 @@ Alternatives: infer dates from filenames/mtime/current date, trust OCR confidenc
 alone, force every frame into a complete timeline (fabricates certainty).
 Traceability: FR-ING-004/005/009/010, FR-DAT-001/003/005, FR-APP-003;
 see [research summary](../research/ocr-experiments.md).
+
+
+Implementation note (2026-12-10): FR-VAL-001–008 implement review-first decisions,
+IANA slot ambiguity, explicit human correction history and bounded temporal checks.
+ADR-010 documents the proposed experimental consistency policy and its valid-wrong
+hour limitation. No empirical OCR threshold or production publication policy has
+been accepted; original recognition evidence remains unverified.

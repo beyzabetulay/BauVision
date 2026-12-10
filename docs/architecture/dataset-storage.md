@@ -187,3 +187,20 @@ Original media, published manifests, profile snapshots, review/audit records and
 master payloads belong in the backup set. Restore tests verify both hashes and
 cross-references. Retention, quotas, archive formats, final schema representation
 and company storage platform remain open decisions.
+
+## Implemented validation boundary (storage still proposed)
+
+FR-VAL-001–008 now supply an immutable decision/slot contract, documented in
+[timestamp-validation](timestamp-validation.md). A resolved slot key includes project,
+camera, IANA zone, civil date/hour, precision, fold and UTC offset. Unresolved folds
+have no resolved key; nonexistent/unsupported local-hour mappings cannot be published.
+Derived UTC hour labels describe slot boundaries only, not exact capture instants.
+Distinct contents/frames can share a slot; storage must retain source/stream/ordinal
+and content identities separately and use exclusive collision-safe writes.
+
+A policy VALIDATED disposition is acceptance under the named provisional policy or
+an audited human action, not ground truth or permission to publish company datasets.
+Future publication must enforce an approved independent evaluation/policy gate,
+completed source integrity checks and review history. Buffered/emitted streaming
+results are provisional until the outer run succeeds. Implementing this contract
+adds no filesystem image store, manifest persistence, deduplication or publication.
