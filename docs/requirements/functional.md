@@ -115,6 +115,23 @@ and isolated dependency evidence is in timestamp recognition/validation integrat
 | FR-APP-005 | A | Default to German; German, English and Turkish are mandatory for all current and future user-facing features through centralized resources and locale-aware date/time/number formatting. All critical import, missing-data, review and permission messages render in all three languages without changing canonical metadata or selection intent. |
 | FR-APP-006 | A | Export authorized reports and dataset/subset references with revision and provenance. A synthetic export contains only the requested project/camera and reports unresolved/missing slots; no hidden substitution or private filesystem paths. |
 
+## Construction event slice
+
+These requirements implement the clarified construction-information direction.
+OCR/validation remain optional supporting evidence, not a prerequisite for daily analysis.
+
+| ID | Stage | Requirement and acceptance criteria |
+| --- | --- | --- |
+| FR-EVT-001 | E | Framework-independent detector, observation and event contracts separate raw features, PRESENT/ABSENT/UNKNOWN, temporal inference and manual provenance. |
+| FR-EVT-002 | E | Configured normalized ROI, two HSV red ranges, density/bands and brightness/contrast produce actual crane-mast evidence. Low signal alone is never reliable absence; synthetic tests exercise ROI/channel/threshold/visibility cases. |
+| FR-EVT-003 | E | Existing frame-index archives and reviewed date subsets preserve identities, dimensions and rational media timing without inferring capture dates. Day-only, optional hour, exact offset timestamps and unresolved dates remain distinct; unsafe paths fail. |
+| FR-EVT-004 | E | Appearance candidates preserve absent/positive/unknown evidence, interval uncertainty, capture independence and persistence. Duplicate image bytes/groups do not inflate support; no installation/completion/removal claim. |
+| FR-EVT-005 | E | Daily counts retain conflicts, unprocessed and unresolved observations. Missing days require configured expected bounds; no fabricated hours or activity durations. |
+| FR-EVT-006 | E | Sequential CPU analysis, daily/weekly/all interval selection, material-input cache identity, immutable exclusive snapshots and append-only reviews survive restarts. Report measured counts, failures, cancellation and duration. |
+| FR-EVT-007 | E | Scoped local API and DE/EN/TR themed Bautagebuch/daily Ist-Gantt consume generated results, expose authorized evidence and manual review, preserve selection and show Soll unavailable. No browser paths or unauthenticated network private-data access. |
+| FR-EVT-008 | E | Explicit manual records, verification, correction and rejection append reviewer/time/reason/revision history. Original automatic evidence remains reconstructible and never becomes a fake manual or automated result. |
+| FR-EVT-009 | E | Reproducible small synthetic archive exercises real pixels → detector → temporal/daily → persistence → API → event log/Gantt. Record actual verification and distinguish component tests from browser execution. |
+
 ## Future construction analysis
 
 | ID | Stage | Requirement and measurable acceptance criteria |
