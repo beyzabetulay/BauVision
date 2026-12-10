@@ -1,6 +1,7 @@
 """Local user-operated evaluation. Ground truth never enters candidate generation."""
 
 import argparse
+from contextlib import ExitStack
 from dataclasses import asdict
 import csv
 import hashlib
@@ -91,7 +92,7 @@ def load_evaluation_frame(root:Path, relative:str, sample_id:str, profile):
     return DecodedFrame(provenance,FrameData(width,height,rgb.tobytes()),None)
 
 
-def run_benchmark(input_root:Path,profile,ground_truth:Path,output:Path,*,recognizer=None,cancellation=None):
+def run_benchmark(input_root:Path,profile,ground_truth:Path,output:Path,*,recognizer=None,cancellation=None,validation_policy=None):
     if profile.recognition is None: raise ConfigurationError('Benchmark requires recognition settings')
     rows,truth_digest=_labels(ground_truth,profile)
     engine=recognizer if recognizer is not None else TimestampRecognizer()
@@ -102,6 +103,12 @@ def run_benchmark(input_root:Path,profile,ground_truth:Path,output:Path,*,recogn
         'empty_outputs':0,'malformed_outputs':0,'execution_failures':0,'conflicting_fields':0,
         'per_method':{},'per_field':{},'unique_capture_slots':{},'selection_policy':None,
         'automatic_recognition_accuracy':None}
+    policy_evaluation = None
+    if validation_policy is not None:
+        from baufortschritt.timestamps.validation.evaluation import PolicyEvaluation
+        policy_evaluation = PolicyEvaluation(rows)
+        summary['selection_policy'] = validation_policy.version
+        summary['validation_policy_sha256'] = validation_policy.sha256
     recovered_slots=set()
     slot_labels={(row['capture_slot'],name) for row,labels in rows if row.get('capture_slot') for name in labels}
     for _,labels in rows:
@@ -112,7 +119,9 @@ def run_benchmark(input_root:Path,profile,ground_truth:Path,output:Path,*,recogn
     durations=[]  # At most MAX_ROWS bounded scalar timings, never images/evidence queues.
     try:
         output.mkdir(exist_ok=False)
-        with (output/'evidence.jsonl').open('x',encoding='utf-8') as report:
+        with ExitStack() as stack:
+            report = stack.enter_context((output/'evidence.jsonl').open('x',encoding='utf-8'))
+            decisions = stack.enter_context((output/'decisions.jsonl').open('x',encoding='utf-8')) if validation_policy is not None else None
             for row,labels in rows:
                 if token.is_cancelled(): summary['state']='cancelled'; break
                 tick=time.monotonic()
@@ -123,10 +132,19 @@ def run_benchmark(input_root:Path,profile,ground_truth:Path,output:Path,*,recogn
                     summary['unreadable_images']+=1
                     report.write(json.dumps({'sample_id':row['sample_id'],'input_error':error.code.value if isinstance(error,InventoryError) else ErrorCode.UNREADABLE.value})+'\n')
                     continue
+                # Complete the policy decision before any access to this row's labels.
+                decision = None
+                if validation_policy is not None:
+                    from baufortschritt.timestamps.validation.contracts import ExpectedSource
+                    from baufortschritt.timestamps.validation.engine import TimestampValidator
+                    decision = TimestampValidator(profile,validation_policy,ExpectedSource(frame.provenance)).validate(evidence)
+                    decisions.write('{"sample_id":'+json.dumps(row['sample_id'])+',"decision":'+evidence_json(decision)+'}\n')
                 summary['frames_processed']+=1
                 report.write('{"sample_id":'+json.dumps(row['sample_id'])+',"evidence":'+evidence_json(evidence)+'}\n')
                 durations.append(time.monotonic()-tick)
-                # Evaluation starts only after candidate generation has returned.
+                # Evaluation starts only after candidate generation and validation returned.
+                if decision is not None:
+                    policy_evaluation.score(decision,labels,row.get('capture_slot',''))
                 for field in evidence.fields:
                     summary['conflicting_fields']+=int(len(field.candidates)>1)
                     label=labels.get(field.field)
@@ -154,6 +172,10 @@ def run_benchmark(input_root:Path,profile,ground_truth:Path,output:Path,*,recogn
         for name in ('date','hour','weekday'):
             summary['unique_capture_slots'][name]={'labeled_slots':sum(field==name for _,field in slot_labels),
                 'potential_recovery_slots':sum(field==name for _,field in recovered_slots)}
+        if policy_evaluation is not None:
+            summary['validation'] = policy_evaluation.summary()
+            with (output/'validation-policy.json').open('x',encoding='utf-8') as handle:
+                handle.write(evidence_json(validation_policy))
         summary['duration_seconds']=time.monotonic()-started
         summary['processing_seconds']={'total':sum(durations),'mean':sum(durations)/len(durations) if durations else None,
             'min':min(durations) if durations else None,'max':max(durations) if durations else None}
@@ -175,6 +197,7 @@ def main(argv=None):
     parser.add_argument('--ground-truth',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--tesseract',default='tesseract')
+    parser.add_argument('--validation-policy',type=Path,help='Optional versioned local policy; labels only score completed decisions')
     parser.add_argument('--exhaustive',action='store_true',help='Run all configured strategies within explicit limits')
     args=parser.parse_args(argv)
     try:
@@ -183,12 +206,16 @@ def main(argv=None):
             from dataclasses import replace
             if profile.recognition is None: raise ConfigurationError('Recognition settings required')
             profile=replace(profile,recognition=replace(profile.recognition,mode='exhaustive'))
+        policy = None
+        if args.validation_policy is not None:
+            from baufortschritt.timestamps.validation.policy import load_validation_policy
+            policy = load_validation_policy(args.validation_policy)
         engine=TimestampRecognizer(TesseractBackend(TesseractConfig(args.tesseract)))
         import signal
         token=CancellationToken()
         previous=signal.signal(signal.SIGINT,lambda *_: token.cancel())
         try:
-            result=run_benchmark(args.input_root,profile,args.ground_truth,args.output,recognizer=engine,cancellation=token)
+            result=run_benchmark(args.input_root,profile,args.ground_truth,args.output,recognizer=engine,cancellation=token,validation_policy=policy)
         finally:
             signal.signal(signal.SIGINT,previous)
         print(json.dumps({k:result[k] for k in ['state','frames_requested','frames_processed','unreadable_images','attempts']}))

@@ -96,6 +96,16 @@ def test_real_benchmark_cli_on_synthetic_ground_truth(tmp_path,repository_root):
     assert summary['per_field']['hour']['potential_recovery_frames']==1
     assert summary['automatic_recognition_accuracy'] is None
     assert str(tmp_path) not in result.stdout+result.stderr
+    policy_args=args.copy()
+    policy_args[policy_args.index('--output')+1]=str(tmp_path/'policy-evaluation')
+    policy_args+=['--validation-policy',str(repository_root/'configs/profiles/synthetic-validation.toml')]
+    evaluated=subprocess.run(policy_args,cwd=repository_root,env=dict(os.environ,PYTHONPATH=str(repository_root/'src')),capture_output=True,text=True,timeout=15)
+    assert evaluated.returncode==0,evaluated.stderr
+    policy_summary=json.loads((tmp_path/'policy-evaluation'/'summary.json').read_text())
+    assert policy_summary['validation']['review_required']==1
+    assert policy_summary['validation']['validated']==0
+    assert policy_summary['validation']['unique_labeled_slots']==1
+    assert (tmp_path/'policy-evaluation'/'decisions.jsonl').is_file()
     repeat=subprocess.run(args,cwd=repository_root,env=dict(os.environ,PYTHONPATH=str(repository_root/'src')),capture_output=True,text=True,timeout=10)
     assert repeat.returncode==2 and str(tmp_path) not in repeat.stderr
 
