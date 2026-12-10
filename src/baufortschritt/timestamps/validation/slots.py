@@ -20,21 +20,29 @@ def capture_slot(profile: CameraProfile, civil: CivilHour) -> CaptureSlot:
     label = datetime(civil.day.year, civil.day.month, civil.day.day, civil.hour)
     occurrences = []
     seen = set()
+    unsupported = False
     for fold in (0, 1):
         local = label.replace(tzinfo=zone, fold=fold)
         try:
             utc = local.astimezone(timezone.utc)
             restored = utc.astimezone(zone)
         except (OverflowError, ValueError):
+            unsupported = True
             continue  # Date-edge slot cannot be resolved; never invent an instant.
         if restored.replace(tzinfo=None) != label or utc in seen:
             continue
         # A partial-hour offset/transition cannot identify one UTC hour slot.
         # Do not silently erase that precision limitation.
-        end = (utc + timedelta(minutes=59, seconds=59)).astimezone(zone)
+        try:
+            end = (utc + timedelta(minutes=59, seconds=59)).astimezone(zone)
+        except (OverflowError, ValueError):
+            unsupported = True
+            continue
         if utc.minute or utc.second or end.utcoffset() != restored.utcoffset():
+            unsupported = True
             continue
         seen.add(utc)
         occurrences.append(SlotOccurrence(restored.fold, int(restored.utcoffset().total_seconds()), utc.date(), utc.hour))
     return CaptureSlot(profile.project_id, profile.camera_id, profile.timezone, civil,
-                       tuple(occurrences), version('tzdata'))
+                       tuple(occurrences), version('tzdata'),
+                       'unsupported' if unsupported else ('nonexistent' if not occurrences else ('ambiguous' if len(occurrences) == 2 else 'unique')))

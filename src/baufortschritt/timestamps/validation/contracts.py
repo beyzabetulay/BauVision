@@ -47,6 +47,7 @@ class Reason(StrEnum):
     HUMAN_CORRECTION = 'human_supplied_correction'
     HUMAN_APPROVAL = 'human_approved_candidate'
     HUMAN_REJECTION = 'human_rejected_observation'
+    PARTIAL_RUN = 'partial_processing_run'
 
 
 class CheckResult(StrEnum):
@@ -60,6 +61,8 @@ class Check:
     name: str
     result: CheckResult
     reason: Reason | None = None
+    observed_gap_hours: int | None = None
+    possible_missing_intervals: int | None = None
 
 
 @dataclass(frozen=True)
@@ -93,6 +96,7 @@ class CaptureSlot:
     civil: CivilHour
     occurrences: tuple[SlotOccurrence, ...]
     timezone_database: str
+    resolution: str
     precision: str = 'hour'
 
     @property
@@ -140,6 +144,10 @@ class DecisionRevision:
     # User-supplied UTC audit time belongs to review history, never capture time.
     reviewed_at_utc: str | None = None
     previous_sha256: str | None = None
+    review_note: str | None = None
+    supporting_reference: str | None = None
+    manual_assessment: CandidateAssessment | None = None
+    correction: bool = False
 
 
 @dataclass(frozen=True)
