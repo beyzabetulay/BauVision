@@ -170,3 +170,11 @@ def test_registration_profile_binding_is_not_replaced_by_recognition_profile(val
     validator=TimestampValidator(profile,ValidationPolicy(),ExpectedSource(frame.provenance,wrong_reference))
     result=validator.validate(evidence())
     assert result.status==S.REJECTED and R.PROFILE_MISMATCH in result.reasons
+
+
+
+def test_unsupported_slot_mapping_never_exposes_resolved_storage_key(validation_fixture):
+    *_,validator=validation_fixture
+    slot=validator().assess(CivilHour(date(2026,5,8),12)).slot
+    assert slot.resolved_key is not None
+    assert replace(slot,resolution='unsupported').resolved_key is None

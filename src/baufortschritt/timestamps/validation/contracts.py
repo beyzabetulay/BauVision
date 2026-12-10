@@ -102,7 +102,7 @@ class CaptureSlot:
 
     @property
     def resolved_key(self) -> tuple | None:
-        if len(self.occurrences) != 1:
+        if self.resolution != 'unique' or len(self.occurrences) != 1:
             return None
         item = self.occurrences[0]
         return (self.project_id, self.camera_id, self.timezone, self.civil.day.isoformat(),
