@@ -18,7 +18,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && useradd --uid 10001 --gid 10001 --no-create-home --home-dir /tmp baufortschritt \
     && mkdir -p /var/lib/baufortschritt && chown 10001:10001 /var/lib/baufortschritt
 ENV PATH=/opt/venv/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
-    HOME=/tmp OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+    OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
     BAUFORTSCHRITT_ENV=development BAUFORTSCHRITT_CONTAINER_MODE=demo
 COPY --from=builder /opt/venv /opt/venv
 WORKDIR /app
