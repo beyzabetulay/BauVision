@@ -50,12 +50,14 @@ class TemporalValidator:
         if prior is not None and frame.ordinal <= prior[0]:
             prior = None
             checks.append(Check('frame_order', CheckResult.FAIL, Reason.ORDER_LOCATOR))
-        usable = (decision.status != DecisionStatus.REJECTED and len(decision.assessments) == 1 and
+        selected_slot = decision.selected_slot
+        usable = selected_slot is not None or (decision.status != DecisionStatus.REJECTED and len(decision.assessments) == 1 and
                   decision.assessments[0].valid and len(decision.assessments[0].slot.occurrences) == 1)
         if not usable:
             checks.append(Check('temporal_context', CheckResult.UNKNOWN, Reason.CONTEXT_UNKNOWN))
             return append_context(decision, checks, challenge=bool(prior) or any(c.result == CheckResult.FAIL for c in checks))
-        item = decision.assessments[0].slot.occurrences[0]
+        slot = selected_slot if selected_slot is not None else decision.assessments[0].slot
+        item = slot.occurrences[0]
         # These UTC hour labels describe *slot boundaries*, not exact capture times.
         position = datetime(item.utc_day.year, item.utc_day.month, item.utc_day.day, item.utc_hour)
         if prior is not None:

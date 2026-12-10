@@ -1,8 +1,8 @@
 """FR-VAL-002/003: deterministic checks; labels, confidence and PTS never select."""
 
-from dataclasses import replace
 import hashlib
 from itertools import product
+from datetime import date
 
 from baufortschritt.core.config import CameraProfile, ConfigurationError
 from baufortschritt.ingestion.models import CameraProfileReference
@@ -38,7 +38,7 @@ class TimestampValidator:
     def assess(self, civil: CivilHour, weekdays: tuple[str, ...] = ()) -> CandidateAssessment:
         profile, policy = self.profile, self.policy
         slot = capture_slot(profile, civil)
-        checks = [check('calendar', type(civil.day).__name__ == 'date', Reason.INVALID_DATE),
+        checks = [check('calendar', type(civil.day) is date, Reason.INVALID_DATE),
                   check('hour', 0 <= civil.hour <= 23, Reason.INVALID_HOUR),
                   check('capture_cadence', (civil.hour-policy.cadence_anchor_hour) % (profile.capture_interval_minutes//60) == 0,
                         Reason.OFF_CADENCE)]
@@ -81,6 +81,8 @@ class TimestampValidator:
     def validate(self, evidence: FrameEvidence) -> ValidationDecision:
         if not isinstance(evidence, FrameEvidence):
             raise ValueError('Recognition evidence required')
+        if sum(len(f.attempts) for f in evidence.fields) > self.profile.recognition.limits.max_attempts:
+            return self._decision(evidence, (), (), DecisionStatus.REVIEW_REQUIRED, [Reason.CANDIDATE_LIMIT])
         checks = [check('profile_binding', evidence.profile == self.reference, Reason.PROFILE_MISMATCH),
                   check('source_binding', self.source.matches(evidence.provenance) and
                         (self.source.frame.project_id,self.source.frame.camera_id) == (self.profile.project_id,self.profile.camera_id), Reason.SOURCE_MISMATCH),

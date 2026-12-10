@@ -5,13 +5,13 @@ from datetime import datetime, timezone
 
 from baufortschritt.core.identifiers import validate_identifier
 from baufortschritt.timestamps.validation.contracts import (
-    CivilHour, DecisionRevision, DecisionStatus, Reason,
+    CivilHour, DecisionRevision, DecisionStatus, Reason, ValidationDecision,
 )
 
 
 @dataclass(frozen=True)
 class ReviewRequest:
-    decision: object
+    decision: ValidationDecision
 
     @property
     def reasons(self): return self.decision.reasons
@@ -48,7 +48,7 @@ class HumanAction:
             raise ValueError('Explicit UTC review audit time required')
         if self.action not in {'approve','correct','reject'} or not isinstance(self.reason,str) or not 1 <= len(self.reason.strip()) <= 512:
             raise ValueError('Explicit review action and reason required')
-        if (self.action != 'reject') != isinstance(self.candidate,CivilHour):
+        if (self.action == 'reject' and self.candidate is not None) or (self.action != 'reject' and not isinstance(self.candidate,CivilHour)):
             raise ValueError('Approval/correction requires an explicit candidate')
         if self.fold is not None and (type(self.fold) is not int or self.fold not in (0,1)):
             raise ValueError('Invalid explicit fold')

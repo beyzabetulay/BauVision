@@ -143,3 +143,31 @@ def test_native_sequential_video_to_ocr_evidence(tmp_path,repository_root):
     assert records[0].pts==0 and records[1].pts*records[1].time_base==Fraction(1,5)
     assert all(12 in {c.value for c in r.fields[1].candidates} for r in records)
     assert result.progress.consumer_seconds>0 and consumer.progress.frames_processed==2
+
+
+    # FR-VAL-007: real decoder -> native OCR -> validation -> finalized evidence.
+    from baufortschritt.timestamps.validation import ValidationPolicy, Reason, run_validated_video
+    decisions=[]
+    validated=run_validated_video(VideoIngestor(),source,registration,TimestampRecognizer(),profile,
+                                  ValidationPolicy(),decisions.append,
+                                  ordered_sources=frozenset({registration.source_id}))
+    assert validated.ingestion.progress.state==ProcessingState.COMPLETED
+    assert validated.validation.received==validated.validation.emitted==2
+    assert validated.validation.review_required==2 and validated.validation.validated==0
+    assert validated.validation.buffered==0
+    assert [d.frame.ordinal for d in decisions]==[1,2]
+    assert Reason.REPEATED in decisions[1].reasons
+    assert decisions[0].evidence.pts==0 and decisions[1].evidence.pts*decisions[1].evidence.time_base==Fraction(1,5)
+    assert all(d.selected is None for d in decisions)
+
+    from baufortschritt.ingestion.progress import CancellationToken
+    token=CancellationToken(); partial=[]
+    def cancel_after_emission(decision):
+        partial.append(decision)
+        token.cancel()
+    cancelled=run_validated_video(VideoIngestor(),source,registration,TimestampRecognizer(),profile,
+                                  ValidationPolicy(),cancel_after_emission,cancellation=token)
+    assert cancelled.ingestion.progress.state==ProcessingState.CANCELLED
+    assert cancelled.validation.state==ProcessingState.CANCELLED
+    assert cancelled.validation.received==cancelled.validation.emitted==len(partial)
+    assert cancelled.validation.buffered==0 and Reason.PARTIAL_RUN in partial[-1].reasons

@@ -122,3 +122,42 @@ def test_non_hour_utc_mapping_fails_explicitly(validation_fixture):
     item=validator.assess(CivilHour(date(2026,5,8),12))
     assert item.slot.resolution=='unsupported' and not item.valid
     assert R.ZONE_TRANSITION in [c.reason for c in item.checks]
+
+
+def test_leap_year_and_optional_weekday_do_not_require_ocr_weekday(validation_fixture):
+    profile,frame,backend,evidence,_=validation_fixture
+    backend.values.update({'date-gray':'2028-02-29','date-clahe':'2028-02-29','weekday-0':'TUE','weekday-1':'TUE'})
+    policy=ValidationPolicy(acceptance='provisional_consistency',expected_start=date(2028,1,1),expected_end=date(2028,12,31))
+    result=TimestampValidator(profile,policy,ExpectedSource(frame.provenance)).validate(evidence())
+    assert result.status==S.VALIDATED
+    from baufortschritt.timestamps.recognition import TimestampRecognizer
+    no_weekday=replace(profile,weekday_region=None,recognition=replace(profile.recognition,fields=profile.recognition.fields[:2]))
+    item=TimestampRecognizer(backend).recognize(frame,no_weekday)
+    result=TimestampValidator(no_weekday,ValidationPolicy(),ExpectedSource(frame.provenance)).validate(item)
+    assert result.status==S.REVIEW_REQUIRED and R.WEEKDAY_MISSING in result.reasons
+
+
+def test_dst_cannot_be_automatically_resolved(validation_fixture):
+    _,_,backend,evidence,validator=validation_fixture
+    for day,reason,status in [('2026-03-29',R.DST_NONEXISTENT,S.REJECTED),('2026-10-25',R.DST_AMBIGUOUS,S.REVIEW_REQUIRED)]:
+        backend.values.update({'date-gray':day,'date-clahe':day,'hour-psm8':'02','hour-psm13':'02','weekday-0':'SUN','weekday-1':'SUN'})
+        result=validator(provisional()).validate(evidence())
+        assert result.status==status and result.selected is None and reason in result.reasons
+
+
+def test_confidence_and_pts_cannot_promote_or_change_a_decision(validation_fixture):
+    from decimal import Decimal
+    from fractions import Fraction
+    from baufortschritt.timestamps.models import OcrWord
+    _,_,_,evidence,validator=validation_fixture
+    original=evidence(); decisions=[]
+    for score in [Decimal('0'),Decimal('100')]:
+        fields=[]
+        for field in original.fields:
+            attempts=tuple(replace(a,response=replace(a.response,words=(OcrWord(a.response.raw_text,score,(0,0,1,1)),))) for a in field.attempts)
+            fields.append(replace(field,attempts=attempts))
+        item=replace(original,fields=tuple(fields),pts=999999,time_base=Fraction(1,7))
+        decisions.append(validator().validate(item))
+    assert decisions[0].status==decisions[1].status==S.REVIEW_REQUIRED
+    assert decisions[0].assessments==decisions[1].assessments
+    assert decisions[0].selected is None and decisions[0].proposed.hour==12

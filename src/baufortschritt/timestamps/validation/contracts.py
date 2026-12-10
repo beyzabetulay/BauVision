@@ -5,6 +5,7 @@ from datetime import date
 from enum import StrEnum
 import hashlib
 
+from baufortschritt.core.identifiers import validate_identifier
 from baufortschritt.ingestion.frames import FrameProvenance
 from baufortschritt.ingestion.models import CameraProfileReference, SourceRegistration
 from baufortschritt.timestamps.evidence import evidence_json
@@ -124,6 +125,10 @@ class ExpectedSource:
     """Caller-authorized registration binding, never inferred from OCR text."""
     frame: FrameProvenance
 
+    def __post_init__(self):
+        if not isinstance(self.frame, FrameProvenance):
+            raise ValueError('Validated source binding required')
+
     @classmethod
     def from_registration(cls, source: SourceRegistration):
         return cls(FrameProvenance.from_registration(source, 1))
@@ -149,6 +154,23 @@ class DecisionRevision:
     manual_assessment: CandidateAssessment | None = None
     correction: bool = False
 
+    def __post_init__(self):
+        if not isinstance(self.status, DecisionStatus) or self.origin not in {'automatic','manual'}:
+            raise ValueError('Invalid decision revision')
+        if not isinstance(self.reasons,tuple) or any(not isinstance(r,Reason) for r in self.reasons):
+            raise ValueError('Typed decision reason codes required')
+        if (self.status == DecisionStatus.VALIDATED) != isinstance(self.selected,CivilHour):
+            raise ValueError('Only validated decisions select a civil hour')
+        if self.selected is not None and not isinstance(self.selected,CivilHour):
+            raise ValueError('Invalid selected civil hour')
+        if self.origin == 'manual':
+            validate_identifier(self.reviewer)
+            validate_identifier(self.review_id)
+            if self.reviewed_at_utc is None or self.review_note is None:
+                raise ValueError('Manual revision requires explicit audit information')
+        elif any(v is not None for v in (self.reviewer,self.review_id,self.reviewed_at_utc,self.review_note,self.supporting_reference,self.manual_assessment)) or self.correction:
+            raise ValueError('Automatic revisions cannot claim human provenance')
+
 
 @dataclass(frozen=True)
 class ValidationDecision:
@@ -161,6 +183,21 @@ class ValidationDecision:
     history: tuple[DecisionRevision, ...]
     proposed: CivilHour | None
     ambiguity: tuple[Reason, ...]
+
+    def __post_init__(self):
+        if not isinstance(self.evidence, FrameEvidence) or not isinstance(self.history,tuple) or not self.history or any(not isinstance(h,DecisionRevision) for h in self.history):
+            raise ValueError('Original evidence and immutable decision history required')
+        if self.evidence_sha256 != hashlib.sha256(evidence_json(self.evidence).encode()).hexdigest():
+            raise ValueError('Original evidence digest mismatch')
+
+    @property
+    def selected_slot(self) -> CaptureSlot | None:
+        if self.selected is None:
+            return None
+        for revision in reversed(self.history):
+            if revision.manual_assessment is not None and revision.selected == self.selected:
+                return revision.manual_assessment.slot
+        return next((a.slot for a in self.assessments if a.candidate == self.selected), None)
 
     @property
     def frame(self) -> FrameProvenance:
